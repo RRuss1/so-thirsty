@@ -352,7 +352,7 @@ local function tabList()
         function(v) buttonCfg().thirstyMsg = v end },
       { "edit", L.OPT_LINE_READY, function() return buttonCfg().readyMsg end,
         function(v) buttonCfg().readyMsg = v end },
-      { "note", function() return L.OPT_LINE_PREVIEW:format(ns.Button.Line("thirsty")) end, 30 },
+      { "note", function() return L.OPT_LINE_PREVIEW:format(ns.Button.Line("thirsty", 1)) end, 30 },
       { "buttons", { L.OPT_MACRO, function() ns.Button.MakeMacros() end, 190 } },
       { "note", L.NOTE_BUTTON, 60 },
     } },

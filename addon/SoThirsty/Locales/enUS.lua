@@ -60,8 +60,19 @@ ns.L = {
   ROLE_HINT = "No healer role set — right-click the healer's portrait > Set Role, so So Thirsty knows whose mana to watch.",
 
   -- the drink button (spec 8.6)
-  MSG_THIRSTY = "{name} needs a drink - hold the pull",
-  MSG_READY = "{name} is good to go",
+  -- Four default lines each way; a click picks one at random.
+  MSG_THIRSTY = {
+    "{name} is drinking. Please hold the pull.",
+    "{name} is low on mana. Drinking now, hold the pull.",
+    "Hold up, {name} needs a quick drink.",
+    "{name}: drinking, wait.",
+  },
+  MSG_READY = {
+    "{name} is ready. Pull when you like.",
+    "{name} has mana. Good to pull.",
+    "Thanks for waiting. {name} is good to go.",
+    "{name}: ready.",
+  },
   BTN_TITLE = "So Thirsty",
   BTN_TIP_LEFT = "Left-click: tell the group you need a drink",
   BTN_TIP_RIGHT = "Right-click: tell the group you're good to go",
@@ -139,9 +150,9 @@ ns.L = {
   OPT_PREFIX = "Start the line with [Thirsty]",
   OPT_LINE_THIRSTY = "Need a drink",
   OPT_LINE_READY = "Good to go",
-  OPT_LINE_PREVIEW = "A left-click would post:  %s",
+  OPT_LINE_PREVIEW = "A left-click would post something like:  %s",
   OPT_MACRO = "Make action-bar macros",
-  NOTE_BUTTON = "The only way So Thirsty posts to chat: one line per click, 15 seconds apart, 3 per 5 minutes, never in combat. Empty line = default.",
+  NOTE_BUTTON = "The only way So Thirsty posts to chat: one line per click, 15 seconds apart, 3 per 5 minutes, never in combat. Leave a line empty and each click picks one of four built-in lines at random.",
 
   -- options: general
   OPT_ENABLED = "So Thirsty is on",

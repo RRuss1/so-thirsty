@@ -36,8 +36,10 @@ It uses the game's **role**: right-click the healer's portrait > **Set Role** > 
 
 The one thing that posts to chat, and only when you click it. A small button appears when your role is Healer and you're in a group.
 
-- **Left-click:** `[Thirsty] <you> needs a drink - hold the pull`
-- **Right-click:** `[Thirsty] <you> is good to go`
+- **Left-click:** a "needs a drink" line, such as `[Thirsty] <you> is low on mana. Drinking now, hold the pull.`
+- **Right-click:** a "ready" line, such as `[Thirsty] <you> is ready. Pull when you like.`
+
+Each has four built-in wordings and a click picks one at random. Type your own line in Options and it's used every time instead.
 
 It posts to party, raid or instance chat, whichever your group uses. Limits: 15 seconds between lines, 3 lines per 5 minutes, never in combat, never in battlegrounds or arenas. You can edit both lines and drag the button anywhere.
 
