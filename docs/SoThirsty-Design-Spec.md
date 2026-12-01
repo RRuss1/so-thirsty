@@ -365,7 +365,7 @@ The repo's `CLAUDE.md` carries the hard rules from this spec and the working rul
 | 2. Roster + probes | Healer tracking, drink buffs, the probes behind Q1–Q24 | Done, checked in game |
 | 3. Drink button | Button, lines, caps, macros, key bindings | Built; button and caps checked in game; macros and bindings not yet |
 | 4. Five indicators | Mana bar color, pips, flask, banner, screen glow; slim settings and options | Built; **not yet checked in game** (`/sot debug looks`, Q25–Q27) |
-| 5. Release | README, CurseForge description and project ID, `v1.0.0` tag | Description written (`docs/curseforge-description.md`), logo ready (`art/curseforge-logo-400.png`), release workflow in place. CurseForge project created (ID 1845257, in both TOCs). Waiting on the `CF_API_TOKEN` secret, then the first tag |
+| 5. Release | README, CurseForge description and project ID, `v1.0.0` tag | Description written (`docs/curseforge-description.md`), logo ready (`art/curseforge-logo-400.png`), release workflow in place. CurseForge project created (ID 1845257, in both TOCs). Token set; first release tagged `v0.4.0` (beta) |
 
 ---
 
