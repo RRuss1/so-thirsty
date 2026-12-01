@@ -152,7 +152,7 @@ ns.L = {
   OPT_LINE_READY = "Good to go",
   OPT_LINE_PREVIEW = "A left-click would post something like:  %s",
   OPT_MACRO = "Make action-bar macros",
-  NOTE_BUTTON = "The only way So Thirsty posts to chat: one line per click, 15 seconds apart, 3 per 5 minutes, never in combat. Leave a line empty and each click picks one of four built-in lines at random.",
+  NOTE_BUTTON = "The only way So Thirsty posts to chat: one line per click, 15 seconds apart, 3 per 5 minutes, never in combat. An empty line means each click picks one of four built-in lines.",
 
   -- options: general
   OPT_ENABLED = "So Thirsty is on",
