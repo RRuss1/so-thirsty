@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.4.0 — Five indicators (unreleased, not yet tested in a group)
+## v0.4.0 — Five indicators (beta: first public release, not yet fully tested in a group)
 
 The first group test showed the frame glow hiding under aggro borders, and the options had piled up. The frame looks are gone, replaced by five indicators with one switch each.
 
