@@ -244,7 +244,7 @@ Build from the game's own assets wherever one exists; ship art only when the gam
 - **Templates:** `UIPanelButtonTemplate`, `UICheckButtonTemplate`, `UIPanelCloseButton`, `InputBoxTemplate`, `BackdropTemplate`, `CooldownFrameTemplate`, `MenuUtil`, `GameTooltip`. Steppers ([-] value [+]) instead of sliders, so no slider template is needed.
 - **Icons:** `INV_Drink_07` (drink button, drinking mark, banner), `INV_Potion_76` (flask). `Interface\TargetingFrame\UI-StatusBar` for bars.
 - **Windows:** dialog border, tiling rock background tinted violet, the game's fonts.
-- **What we ship:** `logo.tga` / `logo-128.tga`, `minimap.tga` (the first icon), `ghost.tga`, and the three `glow-*.tga` pieces.
+- **What we ship:** `logo.tga` / `logo-128.tga`, `minimap.tga` (the waterskin and mana drop, cropped from `art/SoThirstyManaWater.jpg`), `ghost.tga`, and the three `glow-*.tga` pieces.
 - **Window art:** `ghost.tga` is the public icon (`art/SoThirstyIconPublic.jpeg`) in plain black and white, 512 px. It fills the whole content panel of every SoThirsty window, cropped not squashed. Strength is `settings.ghost` (default **35%**, 0 = off).
 - **Palette** (from the icon): violet haze `#4F2365`, plum-slate stone `#2F1E22`, violet glow `#9E4DFF`, candle gold `#FACC5C` (titles), brass `#BF8C33` (edges), leather `#A5603A` (markers), warm white `#F2EBE0` (text), water blue `#4FC3F7` (chat prefix, "fine" mana).
 
@@ -365,7 +365,7 @@ The repo's `CLAUDE.md` carries the hard rules from this spec and the working rul
 | 2. Roster + probes | Healer tracking, drink buffs, the probes behind Q1–Q24 | Done, checked in game |
 | 3. Drink button | Button, lines, caps, macros, key bindings | Built; button and caps checked in game; macros and bindings not yet |
 | 4. Five indicators | Mana bar color, pips, flask, banner, screen glow; slim settings and options | Built; **not yet checked in game** (`/sot debug looks`, Q25–Q27) |
-| 5. Release | README, CurseForge description and project ID, `v1.0.0` tag | To do |
+| 5. Release | README, CurseForge description and project ID, `v1.0.0` tag | Description written (`docs/curseforge-description.md`), logo ready (`art/curseforge-logo-400.png`), release workflow in place. Waiting on the CurseForge project ID and the `CF_API_TOKEN` secret |
 
 ---
 
