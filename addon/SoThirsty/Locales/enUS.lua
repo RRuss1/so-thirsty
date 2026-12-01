@@ -8,7 +8,7 @@ ns.L = {
 
   -- slash
   HELP = {
-    "|cff4fc3f7So Thirsty|r: shows when your healer is low on mana, out of combat. Commands (/sot or /thirsty):",
+    "|cff4fc3f7So Thirsty|r: shows when a healer is low on mana, out of combat. Commands (/sot or /thirsty):",
     "  /sot: open the options window",
     "  /sot status: the healers being watched",
     "  /sot on | off: turn So Thirsty on or off",

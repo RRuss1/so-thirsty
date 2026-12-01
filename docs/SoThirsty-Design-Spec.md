@@ -86,7 +86,7 @@ No libraries. Plain Blizzard API only. The TOC lists the Lua files in the order 
 
 ## 4. TOC
 
-Interface 16001; Title "So Thirsty"; SavedVariables `SoThirstyDB` (account-wide); IconTexture `Media\logo`; the three AddonCompartment functions. `X-Curse-Project-ID` is added at release.
+Interface 16001; Title "So Thirsty"; SavedVariables `SoThirstyDB` (account-wide); IconTexture `Media\logo`; the three AddonCompartment functions. `X-Curse-Project-ID: 1845257` (the CurseForge project).
 
 ---
 
@@ -365,7 +365,7 @@ The repo's `CLAUDE.md` carries the hard rules from this spec and the working rul
 | 2. Roster + probes | Healer tracking, drink buffs, the probes behind Q1–Q24 | Done, checked in game |
 | 3. Drink button | Button, lines, caps, macros, key bindings | Built; button and caps checked in game; macros and bindings not yet |
 | 4. Five indicators | Mana bar color, pips, flask, banner, screen glow; slim settings and options | Built; **not yet checked in game** (`/sot debug looks`, Q25–Q27) |
-| 5. Release | README, CurseForge description and project ID, `v1.0.0` tag | Description written (`docs/curseforge-description.md`), logo ready (`art/curseforge-logo-400.png`), release workflow in place. Waiting on the CurseForge project ID and the `CF_API_TOKEN` secret |
+| 5. Release | README, CurseForge description and project ID, `v1.0.0` tag | Description written (`docs/curseforge-description.md`), logo ready (`art/curseforge-logo-400.png`), release workflow in place. CurseForge project created (ID 1845257, in both TOCs). Waiting on the `CF_API_TOKEN` secret, then the first tag |
 
 ---
 
