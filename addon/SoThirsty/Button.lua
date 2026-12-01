@@ -27,9 +27,17 @@ local function blocked(s)
 end
 
 -- The line a click would send (also shown as the Options preview).
-function Button.Line(kind)
+-- A line of the player's own always wins. Otherwise one of the default lines, picked at
+-- random per click (`index` pins one, for the Options preview).
+function Button.Pick(count) return math.random(count) end
+
+function Button.Line(kind, index)
   local s = ns.Settings()
-  local template = kind == "ready" and (s.button.readyMsg or L.MSG_READY) or (s.button.thirstyMsg or L.MSG_THIRSTY)
+  local template = kind == "ready" and s.button.readyMsg or kind ~= "ready" and s.button.thirstyMsg
+  if not template then
+    local defaults = kind == "ready" and L.MSG_READY or L.MSG_THIRSTY
+    template = defaults[index or Button.Pick(#defaults)] or defaults[1]
+  end
   -- On Forever the surname is UnitName's second value (spec 16 Q29).
   local name, surname = UnitName("player")
   if ns.IsSecret(name) or not name then
