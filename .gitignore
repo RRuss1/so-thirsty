@@ -13,3 +13,6 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Screenshots and other media kept on this machine only
+art/private/
