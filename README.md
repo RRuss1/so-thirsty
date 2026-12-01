@@ -1,6 +1,6 @@
 # So Thirsty
 
-A lightweight addon for **WoW: Forever** that shows when your **healer is low on mana**, so the tank waits for them to drink before the next pull.
+A lightweight addon for **WoW: Forever** that shows when a **healer is low on mana**, so the tank waits for them to drink before the next pull.
 
 It's silent: it never posts to chat or plays a sound on its own. It only shows things, and only out of combat.
 
