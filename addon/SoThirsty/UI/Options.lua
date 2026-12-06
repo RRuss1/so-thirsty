@@ -275,6 +275,7 @@ local function tabList()
       check(L.OPT_ZONE_RAID, zones, "raid"),
       check(L.OPT_ZONE_WORLD, zones, "world"),
       cycle(L.OPT_COMBAT_SCOPE, S, "combatScope", { "group", "me" }, L.COMBAT_SCOPE),
+      check(L.OPT_DRINK_LOUD, S, "drinkLoud"),
       check(L.OPT_ROLE_HINT, S, "roleHint"),
       { "check", L.OPT_MINIMAP, function() return not S().minimap.hide end,
         function(v)
@@ -314,6 +315,7 @@ local function tabList()
       step(L.OPT_SIZE, flaskCfg, "scale", 60, 200, 10, "%"),
       check(L.OPT_FLASK_NAMES, flaskCfg, "names"),
       check(L.OPT_FLASK_SIMPLE, flaskCfg, "simple"),
+      check(L.OPT_FLASK_FAR, flaskCfg, "far"),
       cycle(L.OPT_FLASK_LAYOUT, flaskCfg, "layout", { "row", "column" }, L.FLASK_LAYOUT),
       cycle(L.OPT_FLASK_TOGETHER, flaskCfg, "together", { true, false }, L.FLASK_TOGETHER),
       placeRow,
@@ -348,6 +350,8 @@ local function tabList()
       check(L.CHANNEL_instance, buttonCfg, "instance"),
       check(L.OPT_PREFIX, buttonCfg, "prefix"),
       cycle(L.OPT_BANNER_NAME, buttonCfg, "surname", { true, false }, L.BANNER_NAME),
+      check(L.OPT_MARK, buttonCfg, "mark"),
+      cycle(L.OPT_MARK_ICON, buttonCfg, "markIcon", { 1, 2, 3, 4, 5, 6, 7, 8 }, L.MARKERS),
       { "edit", L.OPT_LINE_THIRSTY, function() return buttonCfg().thirstyMsg end,
         function(v) buttonCfg().thirstyMsg = v end },
       { "edit", L.OPT_LINE_READY, function() return buttonCfg().readyMsg end,
@@ -373,7 +377,7 @@ local function paintPreview()
     ns.Flask.Demo(nil)
   end
   if open and (onScreen or currentTab == "glow") then ns.Vignette.Demo(pct) else ns.Vignette.Demo(nil) end
-  if open and (onScreen or currentTab == "banner") then ns.Banner.Demo(pct) end
+  if open and (onScreen or currentTab == "banner") then ns.Banner.Demo(pct, preview.drinking) end
   Frames.Demo(onScreen and pct or nil, preview.drinking)
 end
 

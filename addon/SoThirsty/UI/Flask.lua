@@ -17,7 +17,8 @@ local WHITE = "Interface\\Buttons\\WHITE8x8"
 local SAMPLES = 3       -- stand-in flasks shown while placing, so the layout can be seen
 local stack              -- the frame the flasks sit in (and move with, when placed as one)
 local items = {}
-local namesWork = true   -- set false if this client won't fade text from a hidden value
+local farWorks = true    -- set false if this client won't take the hidden range flag
+local namesWork = true  -- set false if this client won't fade text from a hidden value
 local demo               -- { pct, drinking, count } while a preview is showing
 
 local function plate(frame)
@@ -92,8 +93,62 @@ local function buildItem(i)
   item.drop:SetSize(16, 16)
   item.drop:SetPoint("BOTTOMRIGHT", item.back, "BOTTOMRIGHT", 4, -4)
   item.drop:SetTexture(Theme.ICONS.drop)
+
+  -- "Left behind": shows when this healer is out of my range (opt-in, spec 8.3).
+  item.far = liquid:CreateTexture(nil, "OVERLAY", nil, 3)
+  item.far:SetSize(16, 16)
+  item.far:SetPoint("TOPLEFT", item.back, "TOPLEFT", -5, 5)
+  item.far:SetTexture(Theme.ICONS.far)
+  item.far:Hide()
   items[i] = item
   return item
+end
+
+-- The drink mark: a small corner badge, or (a drinking healer stays bright) big and centered.
+local function drinkMark(item, drinking, loud, flask)
+  item.drop:SetShown(drinking)
+  if not drinking then return end
+  local key = loud and (flask.simple and "bar" or "big") or "badge"
+  if item.dropKey == key then return end
+  item.dropKey = key
+  item.drop:ClearAllPoints()
+  if key == "badge" then
+    item.drop:SetSize(16, 16)
+    item.drop:SetPoint("BOTTOMRIGHT", item.back, "BOTTOMRIGHT", 4, -4)
+  else
+    local size = key == "bar" and BAR_W + 6 or SIZE - 10
+    item.drop:SetSize(size, size)
+    item.drop:SetPoint("CENTER", item.back, "CENTER")
+  end
+end
+
+-- The far mark for one flask. The game decides from the hidden range flag: the addon only
+-- hands it over (spec 16 Q21). `unit` nil hides it.
+local function farMark(item, unit)
+  item.unit = unit
+  if not unit or not farWorks then return item.far:Hide() end
+  item.far:Show()
+  if not pcall(item.far.SetAlphaFromBoolean, item.far, UnitInRange(unit), 0, 1) then
+    farWorks = false
+    item.far:Hide()
+  end
+end
+
+-- Range has no event we can rely on yet (spec 16 Q31): while the far mark is switched on and
+-- flasks are showing out of combat, look again once a second.
+local rangeTicker
+local function refreshRange()
+  for _, item in ipairs(items) do
+    if item:IsShown() and item.unit then farMark(item, item.unit) end
+  end
+end
+local function watchRange(on)
+  if on and not rangeTicker then
+    rangeTicker = C_Timer.NewTicker(1, refreshRange)
+  elseif not on and rangeTicker then
+    rangeTicker:Cancel()
+    rangeTicker = nil
+  end
 end
 
 -- Width, height, gap and name height of one flask: the icon, or (simple view) a plain bar.
@@ -217,7 +272,11 @@ function Flask.Update()
     stack = build()
   end
   stack:SetShown(show)
+  local far = show and flask.far and farWorks and not showDemo and not ns.Combat.Is()
+  watchRange(far and true or false)
   if not show then return end
+  local loud = s.drinkLoud == true
+  local me = ns.Roster.ByUnit("player")
   stack:EnableMouse(placing and flask.together)
   stack.plate:SetShown(placing and flask.together)
   stack:SetScale(flask.scale / 100)
@@ -239,12 +298,17 @@ function Flask.Update()
       local item = items[i] or buildItem(i)
       item:Show()
       position(item, i, flask, placing)
-      item:SetAlpha((showDemo.drinking and Levels.DRINK_DIM or 1) * opacity)
-      item.drop:SetShown(showDemo.drinking == true)
+      local drinking = showDemo.drinking == true
+      item:SetAlpha((drinking and not loud and Levels.DRINK_DIM or 1) * opacity)
+      drinkMark(item, drinking, loud, flask)
+      -- The second stand-in shows what the far mark looks like.
+      item.unit = nil
+      item.far:SetShown(flask.far and i == 2)
+      item.far:SetAlpha(1)
       item.name:SetText(L.PREVIEW_NAME)
       item.name:SetShown(flask.names and namesWork and not flask.simple)
       local fraction, r, g, b, a, low = Levels.Plain(showDemo.pct, s)
-      if always then a, low = 1, 1 end
+      if always or (loud and drinking) then a, low = 1, 1 end
       paint(item, fraction, r, g, b, a, low)
     end
   else
@@ -258,7 +322,8 @@ function Flask.Update()
       position(item, i, flask, placing)
       local alpha, drinking = Levels.Holder(ns.Roster.Known(h))
       item:SetAlpha(alpha * opacity)
-      item.drop:SetShown(drinking)
+      drinkMark(item, drinking, loud, flask)
+      farMark(item, far and h ~= me and h.unit or nil)
       item.name:SetText(ns.Roster.DisplayName(h))
       item.name:SetShown(flask.names and namesWork and not flask.simple)
       if alpha > 0 then
@@ -270,8 +335,9 @@ function Flask.Update()
             local okC, cr, cg, cb = Curves.ClassColor(h.unit, h.class, class)
             if okC then r, g, b = cr, cg, cb end
           end
-          -- Always showing: plain 1s replace the mana-driven fade (no test on a secret).
-          if always then a, low = 1, 1 end
+          -- Always showing, or a drinking healer who stays bright: plain 1s replace the
+          -- mana-driven fade (no test on a secret; drinking is a known state).
+          if always or (loud and drinking) then a, low = 1, 1 end
           paint(item, fraction, r, g, b, a, low)
         else
           item:SetAlpha(0)

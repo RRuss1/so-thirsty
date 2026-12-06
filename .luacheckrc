@@ -34,4 +34,6 @@ read_globals = {
   "Minimap", "GetCursorPosition", "MenuUtil",
   -- macros (/sot macro)
   "CreateMacro", "GetMacroIndexByName", "PickupMacro",
+  -- "mark myself while I drink" (spec 8.6)
+  "SetRaidTarget", "GetRaidTargetIndex",
 }

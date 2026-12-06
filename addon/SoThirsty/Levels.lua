@@ -105,19 +105,31 @@ function Levels.PipPoints(cfg, i)
 end
 
 -- The known-state half of visibility for one healer. Returns alpha (0-1) and drinking.
--- known = { enabled, zoneOk, inCombat, dead, offline, drinking }
+-- known = { enabled, zoneOk, inCombat, dead, offline, drinking, drinkLoud }
+-- A drinking healer dims ("handled"), or with drinkLoud stays bright (a clear "wait").
 function Levels.Holder(known)
   if not known.enabled or not known.zoneOk then return 0, false end
   if known.dead or known.offline or known.inCombat then return 0, false end
-  if known.drinking then return Levels.DRINK_DIM, true end
+  if known.drinking then return known.drinkLoud and 1 or Levels.DRINK_DIM, true end
   return 1, false
 end
 
--- May this healer appear on the after-fight banner?
+-- May this healer appear on the after-fight banner? A drinking healer is skipped, or with
+-- drinkLoud gets a line of their own ("... is drinking").
 function Levels.CanNudge(known, wiped)
   if wiped or not known.enabled or not known.zoneOk then return false end
-  if known.inCombat or known.dead or known.offline or known.drinking then return false end
+  if known.inCombat or known.dead or known.offline then return false end
+  if known.drinking and not known.drinkLoud then return false end
   return true
+end
+
+-- "Mark myself while I drink" (spec 8.6): may my own raid marker be up right now?
+-- known adds { healer, grouped }: my role is Healer, and I'm in a group. `on` is the option.
+function Levels.ShouldMark(known, on)
+  if not on or not known.enabled or not known.zoneOk then return false end
+  if not known.healer or not known.grouped then return false end
+  if known.inCombat or known.dead then return false end
+  return known.drinking == true
 end
 
 -- A wipe: at least half the group (and at least two players) dead when combat ends.
@@ -153,6 +165,15 @@ end
 -- Older settings (v1-v3) -> the parts v4 keeps (spec 12.1). Defaults fill in the rest.
 -- Kept: on/off, levels and colors, palette, the drink button, zones, combat scope, role
 -- hint, minimap button. Dropped: every old look, motion, meter and sound setting.
+-- Settings v4 -> v5: the screen glow's default became one royal blue; it used to be the
+-- level colors. A color the player picked themselves is kept; the rest take the new default
+-- (the caller fills in the missing color).
+function Levels.Upgrade5(settings)
+  local glow = settings.vignette
+  if type(glow) == "table" and not glow.custom then glow.custom, glow.color = true, nil end
+  return settings
+end
+
 function Levels.Migrate(old)
   local new = { enabled = old.enabled, roleHint = old.roleHint, combatScope = old.combatScope, levels = {} }
   if type(old.levels) == "table" then

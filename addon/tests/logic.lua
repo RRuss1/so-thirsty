@@ -99,6 +99,7 @@ loadAddon("Levels.lua")
 loadAddon("Roster.lua")
 loadAddon("Drink.lua")
 loadAddon("Combat.lua")
+loadAddon("Mark.lua")
 loadAddon("Button.lua")
 fire("ADDON_LOADED", "SoThirsty")
 
@@ -246,6 +247,30 @@ do
   eq("CanNudge: combat", Levels.CanNudge(known({ inCombat = true }), false), false)
   eq("CanNudge: dead", Levels.CanNudge(known({ dead = true }), false), false)
   eq("CanNudge: off", Levels.CanNudge(known({ enabled = false }), false), false)
+
+  -- "A drinking healer stays bright" (settings.drinkLoud): off unless the player asks.
+  a, drinking = Levels.Holder(known({ drinking = true, drinkLoud = true }))
+  check("Holder: a loud drinker stays bright", a == 1 and drinking)
+  a, drinking = Levels.Holder(known({ inCombat = true, drinking = true, drinkLoud = true }))
+  check("Holder: combat still hides a loud drinker", a == 0 and not drinking)
+  eq("CanNudge: a loud drinker is on the banner", Levels.CanNudge(known({ drinking = true, drinkLoud = true }), false), true)
+  eq("CanNudge: not after a wipe", Levels.CanNudge(known({ drinking = true, drinkLoud = true }), true), false)
+
+  -- "Mark myself while I drink": only a grouped healer who is drinking, out of combat.
+  local function me(t)
+    local k = known({ healer = true, grouped = true, drinking = true })
+    for key, value in pairs(t or {}) do k[key] = value end
+    return k
+  end
+  eq("ShouldMark: a drinking healer in a group", Levels.ShouldMark(me(), true), true)
+  eq("ShouldMark: option off", Levels.ShouldMark(me(), false), false)
+  eq("ShouldMark: not drinking", Levels.ShouldMark(me({ drinking = false }), true), false)
+  eq("ShouldMark: not the healer", Levels.ShouldMark(me({ healer = false }), true), false)
+  eq("ShouldMark: solo", Levels.ShouldMark(me({ grouped = false }), true), false)
+  eq("ShouldMark: in combat", Levels.ShouldMark(me({ inCombat = true }), true), false)
+  eq("ShouldMark: dead", Levels.ShouldMark(me({ dead = true }), true), false)
+  eq("ShouldMark: wrong zone", Levels.ShouldMark(me({ zoneOk = false }), true), false)
+  eq("ShouldMark: addon off", Levels.ShouldMark(me({ enabled = false }), true), false)
 end
 
 do
@@ -289,13 +314,20 @@ do
     new.look == nil and new.frames == nil and new.meter == nil and new.nudge == nil and new.sound == nil and new.ready == nil)
   local bad = Levels.Migrate({ levels = { { pct = 30 }, { pct = 50 }, { pct = 10 } } })
   check("Migrate drops an invalid level order", bad.levels[1] == nil)
+
+  -- v4 -> v5: the screen glow becomes royal blue unless the player chose a color.
+  local levelColors = Levels.Upgrade5({ vignette = { custom = false, color = { 0.31, 0.76, 0.97, 1 } } })
+  check("Upgrade5: level colors become the new default", levelColors.vignette.custom == true and levelColors.vignette.color == nil)
+  local own = Levels.Upgrade5({ vignette = { custom = true, color = { 1, 0, 0, 1 } } })
+  check("Upgrade5: a chosen color is kept", own.vignette.custom == true and own.vignette.color[1] == 1)
+  check("Upgrade5: no glow settings is fine", Levels.Upgrade5({}).vignette == nil)
 end
 
 -- ---------------------------------------------------------------- settings
 
 do
   local s = SoThirstyDB.settings
-  eq("defaults: version 4", SoThirstyDB.version, 4)
+  eq("defaults: version 5", SoThirstyDB.version, 5)
   check("defaults: 50/30/10", s.levels[1].pct == 50 and s.levels[2].pct == 30 and s.levels[3].pct == 10)
   check("defaults validate", Levels.Validate(s.levels))
   check("defaults: bar, pips, flask and banner on; screen glow off",
@@ -303,7 +335,12 @@ do
   eq("defaults: banner 5 s after a fight", s.banner.delay, 5)
   check("defaults: the flask always shows, at full opacity", s.flask.whenLow == false and s.flask.alpha == 100)
   check("defaults: flasks in a row, placed as one stack", s.flask.layout == "row" and s.flask.together == true)
-  check("defaults: the screen glow uses the level colors", s.vignette.custom == false and #s.vignette.color == 4)
+  local glow = s.vignette.color
+  check("defaults: the screen glow is royal blue",
+    s.vignette.custom == true and glow[1] == 0.25 and glow[2] == 0.41 and glow[3] == 0.88 and #glow == 4)
+  check("defaults: the v0.5 extras are all off",
+    s.drinkLoud == false and s.button.mark == false and s.flask.far == false)
+  eq("defaults: the marker would be the star", s.button.markIcon, 1)
   eq("ZoneOk in a dungeon", (ns.ZoneOk()), true)
   zone = "pvp"
   local ok, pvp = ns.ZoneOk()
@@ -345,6 +382,10 @@ do
   local h = ns.Roster.ByUnit("party1")
   local k = ns.Roster.Known(h)
   check("Known: alive, online, watching", k.enabled and k.zoneOk and not k.dead and not k.offline and not k.drinking)
+  eq("Known: drinking dims unless asked", k.drinkLoud, false)
+  SoThirstyDB.settings.drinkLoud = true
+  eq("Known: carries the bright-drinker setting", ns.Roster.Known(h).drinkLoud, true)
+  SoThirstyDB.settings.drinkLoud = false
   units.party1.dead = true
   eq("Known: dead", ns.Roster.Known(h).dead, true)
   units.party1.dead, units.party1.offline = nil, true
@@ -628,6 +669,60 @@ do
   check("Theme.ApplyPalette water", ns.Theme.ApplyPalette(s, "water") and s.palette == "water")
   eq("  level 3 turns violet", s.levels[3].color[3], 0.97)
   eq("Theme.ApplyPalette with a bad name does nothing", ns.Theme.ApplyPalette(s, "nope"), false)
+end
+
+-- ---------------------------------------------------------------- mark myself while I drink (spec 8.6)
+
+do
+  local s = SoThirstyDB.settings
+  local marker -- the raid marker on me
+  function GetRaidTargetIndex() return marker end
+  function SetRaidTarget(_, index) marker = index ~= 0 and index or nil end
+  local function refresh() fire("GROUP_ROSTER_UPDATE") end
+
+  s.enabled, s.zones.dungeon = true, true
+  combat, grouped, raid, zone = false, true, false, "party"
+  fire("PLAYER_REGEN_ENABLED")
+  units.player.role, units.player.drink = "HEALER", true
+  refresh()
+  eq("Mark: nothing unless the option is on", marker, nil)
+  s.button.mark = true
+  refresh()
+  eq("Mark: a drinking healer gets the star", marker, 1)
+  units.player.drink = nil
+  refresh()
+  eq("Mark: it comes off when the drink ends", marker, nil)
+
+  marker = 8
+  units.player.drink = true
+  refresh()
+  eq("Mark: someone else's marker is left alone", marker, 8)
+  units.player.drink = nil
+  refresh()
+  eq("Mark: and is not cleared either", marker, 8)
+
+  marker = nil
+  units.player.drink = true
+  refresh()
+  eq("Mark: up again for the next drink", marker, 1)
+  ns.Button.Say("ready")
+  eq("Mark: the ready click takes it off", marker, nil)
+  refresh()
+  eq("Mark: and it stays off for this drink", marker, nil)
+  units.player.drink = nil
+  refresh()
+  units.player.drink = true
+  refresh()
+  eq("Mark: the drink after that is marked again", marker, 1)
+  combat = true
+  fire("PLAYER_REGEN_DISABLED")
+  eq("Mark: a fight takes it off", marker, nil)
+
+  combat = false
+  fire("PLAYER_REGEN_ENABLED")
+  units.player.role, units.player.drink = "TANK", nil
+  s.button.mark = false
+  refresh()
 end
 
 -- ---------------------------------------------------------------- Save / Revert helpers

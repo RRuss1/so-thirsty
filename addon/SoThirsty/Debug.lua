@@ -109,9 +109,34 @@ function ns.DebugLooks()
       line("Q28 percent (ScaleTo100)", okP and "ok" or "failed")
       if okP then flag("Q28 text SetFormattedText", pcall(text.SetFormattedText, text, L.BANNER_LINE, unit, pct)) end
     end
+    -- The far mark (spec 8.3): does a texture take the hidden range flag?
+    local okRange, inRange, checked = pcall(UnitInRange, unit)
+    line("Q31 UnitInRange (in range | checked)", okRange and "ok" or "failed", inRange, checked)
+    if okRange and text.SetAlphaFromBoolean then
+      flag("Q31 SetAlphaFromBoolean(range)", pcall(text.SetAlphaFromBoolean, text, inRange, 0, 1))
+    end
     line("drink buff match (true / false / nil = hidden)", ns.Drink.AuraMatch(unit))
   end
   ns.Print(L.DEBUG_LOOKS_FOOT)
+end
+
+-- /sot debug mark: can an addon put a raid marker on the player (spec 16 Q30)? Sets the
+-- star on me, reads it back a second later, then takes it off again if I had none.
+function ns.DebugMark()
+  ns.Print(L.DEBUG_MARK_HEADER)
+  line("SetRaidTarget / GetRaidTargetIndex exist", SetRaidTarget ~= nil, GetRaidTargetIndex ~= nil)
+  line("in group / in raid / in combat", IsInGroup(), IsInRaid(), InCombatLockdown())
+  if not SetRaidTarget or not GetRaidTargetIndex then return ns.Print(L.DEBUG_LOOKS_FOOT) end
+  local okRead, before = pcall(GetRaidTargetIndex, "player")
+  line("marker on me before", okRead and "ok" or "failed", before)
+  if ns.IsSecret(before) or before then return ns.Print(L.DEBUG_LOOKS_FOOT) end
+  flag("Q30 SetRaidTarget(player, 1)", pcall(SetRaidTarget, "player", 1))
+  C_Timer.After(1, function()
+    local okAfter, after = pcall(GetRaidTargetIndex, "player")
+    line("Q30 marker on me one second later (1 = it worked)", okAfter and "ok" or "failed", after)
+    flag("Q30 clear it", pcall(SetRaidTarget, "player", 0))
+    ns.Print(L.DEBUG_LOOKS_FOOT)
+  end)
 end
 
 -- /sot debug icons: shows the game art the addon borrows. A blank or green square means

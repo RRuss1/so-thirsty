@@ -54,6 +54,8 @@ end
 
 -- Posts one line to group chat. kind: "thirsty" | "ready". Returns true if sent.
 function Button.Say(kind)
+  -- "Ready" also takes my drinking marker off (spec 8.6), even if the line is refused.
+  if kind == "ready" and ns.Mark then ns.Mark.Dismiss() end
   local why, channel = blocked(ns.Settings())
   if why then
     ns.Print(why)

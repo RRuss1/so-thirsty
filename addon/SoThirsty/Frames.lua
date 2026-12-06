@@ -263,6 +263,7 @@ function Frames.Update(h)
   if demo and not InCombatLockdown() then
     local cfg = ns.Settings()
     demoKnown.enabled = cfg.enabled
+    demoKnown.drinkLoud = cfg.drinkLoud == true
     Frames.SetKnown(holder, Levels.Holder(demoKnown))
     return Frames.Paint(holder, Levels.Plain(demo, cfg))
   end

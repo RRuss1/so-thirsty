@@ -2,8 +2,8 @@
 local addonName, ns = ...
 local L = ns.L
 
--- Spec 12.1 (settings v4). Account-wide. One small group per indicator.
-local DB_VERSION = 4
+-- Spec 12.1 (settings v5). Account-wide. One small group per indicator.
+local DB_VERSION = 5
 local DB_DEFAULTS = {
   settings = {
     enabled = true,
@@ -18,19 +18,23 @@ local DB_DEFAULTS = {
     bar = { enabled = true, alpha = 100 },
     pips = { enabled = true, size = "medium", corner = "TOPRIGHT" },
     flask = { enabled = true, scale = 100, names = true, alpha = 100, whenLow = false, simple = false,
+      far = false,                  -- a mark when the healer is out of my range (spec 8.3)
       layout = "row",               -- several healers: "row" | "column"
       together = true },            -- placed as one stack (true) or one flask at a time
     banner = { enabled = true, delay = 5, hold = 5, scale = 100, surname = true },
-    vignette = { enabled = false, strength = 35, width = "medium", custom = false, color = { 0.31, 0.76, 0.97, 1 } },
+    vignette = { enabled = false, strength = 35, width = "medium", custom = true, color = { 0.25, 0.41, 0.88, 1 } }, -- royal blue
     -- The drink button: the only thing that posts to chat (spec 8.6).
     button = {
       show = "healer",              -- "healer" (my role is Healer, in a group) | "never"
       party = true, raid = true, instance = true,
       prefix = true,
       surname = true,               -- {name} is "First Surname" (false: first name only)
+      mark = false,                 -- put a raid marker on myself while I drink (spec 8.6)
+      markIcon = 1,                 -- which marker: 1 = star
     },
     zones = { dungeon = true, raid = true, world = true },
     combatScope = "group",          -- "group" | "me"
+    drinkLoud = false,              -- a drinking healer stays bright instead of dimming (spec 1.1)
     roleHint = true,
     minimap = { hide = false, angle = 215 },
     ghost = 35,                     -- the black-and-white art behind window content, 0-100 %
@@ -111,6 +115,7 @@ function ns.UpdateHealer(h)
   if ns.Frames then ns.Frames.Update(h) end
   if ns.Flask then ns.Flask.Update() end
   if ns.Vignette then ns.Vignette.Update() end
+  if ns.Mark then ns.Mark.Update() end
 end
 
 -- Roster, combat or zone changed.
@@ -118,6 +123,7 @@ function ns.UpdateAll()
   if ns.Frames then ns.Frames.UpdateAll() end
   if ns.Flask then ns.Flask.Update() end
   if ns.Vignette then ns.Vignette.Update() end
+  if ns.Mark then ns.Mark.Update() end
   if ns.Banner then ns.Banner.Refresh() end
   if ns.Button then ns.Button.Refresh() end
 end
@@ -171,7 +177,10 @@ local function openOptions()
   ns.PrintStatus()
 end
 
-local DEBUG = { drink = "DebugDrink", looks = "DebugLooks", party = "DebugLooks", frames = "DebugFrames", icons = "DebugIcons" }
+local DEBUG = {
+  drink = "DebugDrink", looks = "DebugLooks", party = "DebugLooks", frames = "DebugFrames", icons = "DebugIcons",
+  mark = "DebugMark",
+}
 
 local COMMANDS = {
   help = function() for _, line in ipairs(L.HELP) do DEFAULT_CHAT_FRAME:AddMessage(line) end end,
@@ -257,7 +266,9 @@ events:SetScript("OnEvent", function(self, event, name)
   if event == "ADDON_LOADED" and name == addonName then
     local db = SoThirstyDB or {}
     -- Settings v1-v3 carried looks, motion, a meter and sounds that no longer exist.
-    if db.settings and (db.version or 1) < DB_VERSION then db.settings = ns.Levels.Migrate(db.settings) end
+    if db.settings and (db.version or 1) < 4 then db.settings = ns.Levels.Migrate(db.settings) end
+    -- v5: the screen glow defaults to royal blue.
+    if db.settings and (db.version or 1) < 5 then ns.Levels.Upgrade5(db.settings) end
     db.version = DB_VERSION
     SoThirstyDB = applyDefaults(db, DB_DEFAULTS)
     if ns.Curves then ns.Curves.Rebuild() end

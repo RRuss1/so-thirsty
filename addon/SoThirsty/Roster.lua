@@ -76,6 +76,7 @@ function Roster.Known(h)
   known.dead = not ns.IsSecret(dead) and dead == true
   known.offline = not ns.IsSecret(online) and online == false
   known.drinking = h.drinking == true
+  known.drinkLoud = s.drinkLoud == true
   return known
 end
 
