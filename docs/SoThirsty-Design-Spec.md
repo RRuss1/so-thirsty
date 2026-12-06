@@ -13,7 +13,7 @@
 - **Five indicators**, each on or off (Section 8): the healer's **mana bar changes color**, **pips** on their frame, a **draining flask**, an **after-fight banner**, and a **screen-edge glow**.
 - It's **silent and automatic**. Nothing is posted to chat or played as a sound on its own.
 - It works **out of combat**. Everything hides during fights.
-- A healer who is **drinking** shows dimmed, with a drink mark.
+- A healer who is **drinking** shows dimmed, with a drink mark (or stays bright, as an option).
 - A manual **drink button** posts one line to group chat when a person clicks it. That is the only way SoThirsty ever speaks.
 - It watches every group member whose **assigned role is Healer**.
 - **Each player who wants the indicators needs the addon.** Three of the five work even with party frames hidden.
@@ -28,7 +28,7 @@ These rules beat every setting.
 1. **Silent by default.** SoThirsty never posts to chat and never plays a sound on its own.
 2. **Out of combat.** Every indicator hides in combat, and in battlegrounds and arenas.
 3. **One after-fight moment.** `banner.delay` (default **5 s**) after the group leaves combat, the banner shows once. Cancelled if combat restarts. None after a wipe.
-4. **Drinking means dim.** A drinking healer's indicators dim to 35% and they're left off the banner.
+4. **Drinking means dim.** A drinking healer's indicators dim to 35% and they're left off the banner. One opt-in setting turns this around (`drinkLoud`, off by default): a drinking healer stays at full strength with a big drink mark and gets a banner line of their own, because for a tank "the healer is sitting down" is the clearest "wait" there is.
 5. **Chat only when a person clicks.** The drink button posts **one line per click**, 15 s apart, at most **3 lines per 5 minutes**. Never in combat, never in battlegrounds or arenas, never to SAY, YELL or RAID_WARNING.
 6. **No raid warnings.** Never `RaidWarningFrame` / `RaidNotice_AddMessage`.
 7. **Never work around a secret.** The addon never tries to recover a hidden number (no reading text back, no measuring bars, no pixel tricks). It only hands secret values to the game functions built to take them.
@@ -97,7 +97,7 @@ Interface 16001; Title "So Thirsty"; SavedVariables `SoThirstyDB` (account-wide)
 - Re-scan on `GROUP_ROSTER_UPDATE`, `PLAYER_ROLES_ASSIGNED`, `ROLE_CHANGED_INFORM`, `PLAYER_ENTERING_WORLD`, `ZONE_CHANGED_NEW_AREA`.
 - Units: `raid1`–`raid40`, or `player` + `party1`–`party4`. Solo does nothing and unregisters its unit events.
 - Healers are stored by GUID: `{ guid, unit, name, class, drinking }`.
-- **What the addon may know** (`Roster.Known`): enabled, zone allowed, group in combat, dead, offline, drinking. Never mana.
+- **What the addon may know** (`Roster.Known`): enabled, zone allowed, group in combat, dead, offline, drinking, plus the `drinkLoud` setting. Never mana.
 - **No role set anywhere:** one once-per-group hint, only to the leader, only inside an instance (`roleHint`).
 
 ---
@@ -129,6 +129,9 @@ No WoW API. `Curves.lua` turns the point lists into real curves. Points are on t
 - `ColorAt`, `AlphaAt`, `PipsLit`, and `Plain(pct, cfg)` → the same answers for a plain percent, for the previews. `Plain` returns `fraction, r, g, b, alpha, low, pip1, pip2, pip3`, the same order `Curves.All(unit)` returns the secret versions in.
 - `Holder(known)` → known-state visibility: **0** when off, wrong zone, in combat, dead or offline; **0.35** and `drinking` when drinking; otherwise **1**.
 - `CanNudge(known, wiped)` → may this healer be on the banner: not wiped, not drinking, not dead/offline, not in combat.
+- With `known.drinkLoud` (the "drinking healer stays bright" setting), `Holder` returns **1** for a drinking healer and `CanNudge` lets them through.
+- `ShouldMark(known, on)` → may my own raid marker be up ("mark myself while I drink", 8.6): the option is on, the addon is on, the zone is allowed, my role is Healer, I'm grouped, not in combat, not dead, and drinking.
+- `Upgrade5(settings)` → settings v4 to v5: a screen glow still on the level colors takes the new royal-blue default; a color the player chose is kept.
 - `Wiped(dead, total)` → at least half the group and at least two players dead.
 - `ButtonAllowed(now, log)` → `true`, or `false` plus `"COOLDOWN"` (15 s) / `"CAP"` (3 per 300 s).
 - `Message(template, name, class)`; `Migrate(old)` (Section 12.1).
@@ -189,6 +192,8 @@ Each has `enabled` and lives in its own settings group. All follow `Levels.Holde
 - **Several healers:** `flask.layout` lines them up in a **row** (default) or a **column**. `flask.together` (default on) places them as one stack; off, each flask is dragged to its own spot, saved per slot (first healer, second healer...) in `flask.points`. While placing, three stand-ins show so the layout can be seen.
 - **Simple view** (`flask.simple`, off by default): each flask becomes a plain bar (14 × 48), side by side with their bottoms level, filled by the same fraction and colored like the edge (class color while fine, level colors when low). No icon and no name. In a raid the row of bars reads as the healers' mana at a glance; there is no combined number (mana is secret and can't be added up).
 - Options: only when low, opacity (20–100%), size, show names, simple view, row or column, stack or one by one. Placed in the on-screen preview (Section 9.2) or with `/sot move`.
+- **Left behind** (`flask.far`, opt-in, off by default): a small running-boot icon on a healer's flask when they are out of my range, for the tank who runs ahead. The game decides: `far:SetAlphaFromBoolean(UnitInRange(unit), 0, 1)` takes the hidden range flag (Q21); the addon never learns the answer. Not shown on my own flask. Range has no event we can rely on yet (Q31), so while the option is on and flasks are showing out of combat, a 1 s `C_Timer` ticker re-applies it; the ticker stops otherwise. The second stand-in flask shows the mark in previews.
+- **A drinking healer** dims with a small drink badge in the corner. With `drinkLoud` on (1.1 rule 4) the flask stays at full strength, shows even when "hide while mana is fine" is on (drinking is a known state, so plain 1s replace the fade), and the drink mark is big and centered.
 
 ### 8.4 After-fight banner (`UI/Banner.lua`, `settings.banner`, on by default)
 
@@ -197,6 +202,7 @@ Each has `enabled` and lives in its own settings group. All follow `Levels.Holde
 - If the client won't color or fade text from hidden values (Q27), the name is dropped and the icon and underline still show.
 - Our own frame. Up to 8 lines.
 - Options: delay (3 / 5 / 8 / 10 s), hold (3–8 s), size, name shown. Placed like the flask.
+- With `drinkLoud` on, a drinking healer is not skipped: their line reads **"First Surname is drinking"** in water blue at full strength, whatever their mana (plain values only). Still one banner per fight.
 - **Placing** (`/sot move`, or the on-screen preview, Section 9.2) shows a sample with a purple plate to drag. It ends with `/sot lock`, or when the on-screen preview or the Options window closes. An indicator that is switched off shows nothing, placing or not.
 
 ### 8.5 Screen-edge glow (`UI/Vignette.lua`, `settings.vignette`, **off** by default)
@@ -205,6 +211,7 @@ Each has `enabled` and lives in its own settings group. All follow `Levels.Holde
 - Layer alpha = known alpha × `vignette.strength`.
 - `vignette.custom` swaps the level colors for one color of the player's own (`vignette.color`, from the color picker); the fade still comes from mana.
 - Options: strength (10–100%), width (thin / medium / wide), use my own color + the color.
+- **Default color: royal blue** (`#4169E1`; `vignette.custom = true`, `vignette.color = { 0.25, 0.41, 0.88 }`). Unticking "one color of my own" gives the level colors. Settings saved before v5 that were still on the level colors move to royal blue once (`Levels.Upgrade5`).
 
 ### 8.6 The drink button (`Button.lua`, `settings.button`)
 
@@ -215,6 +222,7 @@ The only thing that ever posts to chat, and only on a click.
 - **Channel** by group type: `INSTANCE_CHAT`, else `RAID`, else `PARTY`. Three checks (`party`, `raid`, `instance`) say where a click may post.
 - **Hard rules:** `Levels.ButtonAllowed`; never in combat; never in battlegrounds or arenas. A refused click prints why, locally.
 - **Keys:** `/sot macro` makes "SoT Drink" and "SoT Ready" macros (out of combat, if missing) and puts the first on the cursor. `Bindings.xml` adds both under Key Bindings > AddOns.
+- **Mark myself while I drink** (`Mark.lua`, `button.mark`, opt-in, off by default; `button.markIcon`, star to start). The one signal that reaches a tank **without the addon**: while `Levels.ShouldMark` holds (I'm the healer, grouped, out of combat, drinking), the addon puts a raid marker on me with `SetRaidTarget("player", index)`. It comes off when the drink ends, when a fight starts, when I leave the group, or on a right-click of the drink button ("ready", which also keeps it off for the rest of that drink). A marker someone else gave me is never replaced or cleared. Silent: no chat, no sound. In a raid it needs lead or assist. Unproven on Forever (Q30): every call is in `pcall`, and a refusal switches the feature off with one local line.
 
 ### 8.7 What's gone
 
@@ -302,14 +310,14 @@ Older databases (v1–v3) go through `Levels.Migrate`: it keeps on/off, the leve
 
 | Tab | Options |
 |---|---|
-| **General** (first) | On/off; the three zones; counts as "in combat"; role hint; minimap button; window art strength; Reset all; Debug info |
+| **General** (first) | On/off; the three zones; counts as "in combat"; role hint; a drinking healer stays bright; minimap button; window art strength; Reset all; Debug info |
 | **Levels** | The three levels (threshold + color each); color preset |
 | **Mana bar** | Show this; opacity |
 | **Pips** | Show this; size; corner |
-| **Flask** | Show this; hide while mana is fine; opacity; size; show names; simple view; row or column; stack or one by one; preview and place on screen |
+| **Flask** | Show this; hide while mana is fine; opacity; size; show names; simple view; out-of-range mark; row or column; stack or one by one; preview and place on screen |
 | **Banner** | Show this; how long after the fight; how long it stays; size; name shown (first and surname / first only); preview and place on screen |
 | **Screen glow** | Show this; strength; width; use my own color; the color |
-| **Drink button** | Show the button; party / raid / instance; `[Thirsty]` tag; name shown; the two lines; make macros |
+| **Drink button** | Show the button; party / raid / instance; `[Thirsty]` tag; name shown; mark myself while I drink, and which marker; the two lines; make macros |
 
 - **Save / Undo changes.** A change shows at once, on the preview and for real, so it can be judged. It only sticks on **Save**. **Undo changes** returns to the last save. Closing with unsaved changes undoes them and says so in chat. Where things were dragged to always sticks. Slash commands apply at once.
 - Also reachable from Esc > Options > AddOns.
@@ -330,7 +338,8 @@ Older databases (v1–v3) go through `Levels.Migrate`: it keeps on/off, the leve
 | `/sot minimap` | Shows / hides the minimap button |
 | `/sot status` | Tracked healers and their known states |
 | `/sot debug` | Client, group, zone, combat, indicators on, per-unit role and state |
-| `/sot debug looks` | Checks the indicators on every group member (Q25–Q27) |
+| `/sot debug looks` | Checks the indicators on every group member (Q25–Q28, Q31) |
+| `/sot debug mark` | Checks whether the addon may put a raid marker on you (Q30) |
 | `/sot debug frames` / `drink` / `icons` / `events` | Unit frames found; drink buffs; game art; live event print |
 | `/sot help` | Command list |
 
@@ -366,6 +375,7 @@ The repo's `CLAUDE.md` carries the hard rules from this spec and the working rul
 | 3. Drink button | Button, lines, caps, macros, key bindings | Built; button and caps checked in game; macros and bindings not yet |
 | 4. Five indicators | Mana bar color, pips, flask, banner, screen glow; slim settings and options | Built; **not yet checked in game** (`/sot debug looks`, Q25–Q27) |
 | 5. Release | README, CurseForge description and project ID, `v1.0.0` tag | Description written (`docs/curseforge-description.md`), logo ready (`art/curseforge-logo-400.png`), release workflow in place. CurseForge project created (ID 1845257, in both TOCs). Token set; first release tagged `v0.4.0` (beta) |
+| 6. Louder "wait" (v0.5.0) | Opt-in: drinking healer stays bright, mark myself while I drink, far mark; royal blue glow | Built; **not yet checked in game** (`/sot debug mark`, Q30, Q31) |
 
 ---
 
@@ -409,6 +419,8 @@ Open for design v3 (tested by `/sot debug looks`):
 27. Do `FontString:SetTextColor` and `FontString:SetAlpha` take secret values? The banner and the flask names depend on it.
 28. Does `UnitPowerPercent(unit, Mana, false, CurveConstants.ScaleTo100)` return a (secret) 0–100 number, and does `FontString:SetFormattedText("%s's mana is at %.0f%%", name, secret)` print it? The banner's wording depends on it. `/sot debug looks` checks both. If not, the banner line is just the name.
 29. **Surnames: yes** (verified for Bounty Line, 2026-11-21). `UnitName(unit)` returns the first name and the surname ("Slac", "Jaw"); the surname sits where retail has the realm. The banner shows "First Surname"; the flask keeps the first name, to fit.
+30. May an addon call `SetRaidTarget("player", index)` out of combat in a party, and is `GetRaidTargetIndex("player")` readable? "Mark myself while I drink" depends on both. `/sot debug mark` sets the star, reads it back a second later and clears it.
+31. Which event, if any, tells us a group member's range changed (`UNIT_IN_RANGE_UPDATE`)? Until that is known the far mark re-applies `SetAlphaFromBoolean(UnitInRange(unit))` on a 1 s timer. `/sot debug looks` reports whether the call is accepted per unit.
 
 Questions 3, 4, 6 and 16 still matter. Questions 9, 10, 12, 13 and 15 belonged to the v1 design (addon messages, sounds, mana-rise, chat-listen), and 21 to v2's range fade; they no longer apply.
 
@@ -467,6 +479,8 @@ From `/sot debug party`, `/sot debug frames` and `/sot debug drink` (design v2 b
 - Translations beyond enUS. The locale table is ready for them.
 
 **Ideas for v1.1+ (not promises):**
+
+- **From the "tanks pull too fast" research (2026-12-05), parked:** a *pull check* (a notice beside the target frame when I target an enemy out of combat while a healer is drinking or low); a *go light* (a green light per healer who is above level 1 and not drinking); the *`/oom` emote* on the drink button instead of, or with, the chat line; and a *placement preset* that snaps the simple bars under my own player frame. What the research found: tanks ignore chat but watch their own health bar and next target; "if the healer is sitting, you wait" is the rule they are taught but can't see; tanks want a "go" as much as a "stop"; outrunning the healer is the sister complaint.
 
 - **Chat-line reaction:** when another player's `[Thirsty]` drink line appears in group chat, addon users get a small local banner or sound. This is the one automatic alert that's still possible, because it reacts to a person's click, not to mana.
 - A percent badge on the frame, if the game allows formatting a secret number into our own text.

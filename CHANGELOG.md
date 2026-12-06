@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.5.0 — Louder "wait" signals (unreleased, not yet tested in game)
+
+Three new signals, from reading how players complain about tanks pulling too fast. **All three are off until you switch them on**; update and change nothing, and So Thirsty behaves as before.
+
+- **A drinking healer stays bright** (General tab): instead of dimming, their flask, bar and pips stay at full strength with a big drink mark, and the after-fight banner says "Name is drinking". For a tank, a sitting healer is the clearest "wait".
+- **Mark myself while I drink** (Drink button tab): the healer's addon puts a raid marker on them while they drink, and takes it off when they stand, when a fight starts, or on a right-click of the drink button. Everyone in the group sees it, **with or without the addon**. You pick the marker; a marker someone else gave you is left alone. Not yet proven on this client (`/sot debug mark` checks it).
+- **Out-of-range mark** (Flask tab): a small boot icon on a healer's flask when they are out of your range, for the tank who runs ahead.
+- **Screen glow is royal blue by default.** It was the level colors; untick "one color of my own" to get those back. A color you picked yourself is kept.
+- `/sot debug mark` is new; `/sot debug looks` also reports the range check.
+
 ## v0.4.0 — Five indicators (beta: first public release, not yet fully tested in a group)
 
 The first group test showed the frame glow hiding under aggro borders, and the options had piled up. The frame looks are gone, replaced by five indicators with one switch each.
