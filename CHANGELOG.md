@@ -9,6 +9,7 @@ Four new signals, from reading how players complain about tanks pulling too fast
 - **Out-of-range mark** (Flask tab): a small boot icon on a healer's flask when they are out of your range, for the tank who runs ahead.
 - **Ground marker from the macros** (Drink button tab, off until you switch it on): the "SoT Drink" macro also drops a ground marker where you sit and "SoT Ready" clears it. You pick which of the eight. The game only lets a macro click place one, so this works from the macros (`/sot macro`), not from the on-screen button. Not yet proven on this client.
 - **Screen glow is royal blue by default.** It was the level colors; untick "one color of my own" to get those back. A color you picked yourself is kept.
+- **Raid frames:** the mana bar and pips now follow a healer when the game moves them to another raid frame, and fall back to a strip along the bottom of the frame when its power bar has no size. Not yet confirmed in game.
 - `/sot debug mark` is new; `/sot debug looks` also reports the range check.
 
 ## v0.4.0 — Five indicators (beta: first public release, not yet fully tested in a group)

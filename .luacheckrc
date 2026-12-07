@@ -20,7 +20,7 @@ globals = {
 read_globals = {
   -- frames & UI
   "CreateFrame", "UIParent", "UISpecialFrames", "GameTooltip", "DEFAULT_CHAT_FRAME", "tinsert", "CLOSE",
-  "RAID_CLASS_COLORS", "ColorPickerFrame",
+  "RAID_CLASS_COLORS", "ColorPickerFrame", "hooksecurefunc",
   -- units
   "UnitExists", "UnitGUID", "UnitName", "UnitClass", "UnitIsUnit", "UnitGroupRolesAssigned", "UnitIsDeadOrGhost",
   "UnitIsConnected", "UnitPower", "UnitPowerMax", "UnitPowerType", "UnitAffectingCombat", "UnitInRange",

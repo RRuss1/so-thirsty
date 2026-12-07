@@ -159,11 +159,22 @@ end
 -- The unit frame's own power bar, if it has one showing. Returns the region and the key
 -- it was found under (for /sot debug looks).
 local POWER_KEYS = { "powerBar", "PowerBar", "manabar", "ManaBar" }
+
+-- A raid frame with power bars switched off can leave its power bar "shown" with no size.
+-- Covering that would draw nothing, so it counts as no power bar and the strip is used.
+local function hasSize(bar)
+  if not bar.GetHeight then return true end
+  local w, h = bar:GetWidth(), bar:GetHeight()
+  if ns.IsSecret(w) or ns.IsSecret(h) then return true end
+  if type(w) ~= "number" or type(h) ~= "number" then return true end
+  return w >= 1 and h >= 1
+end
+
 function Frames.PowerBar(target)
   for _, key in ipairs(POWER_KEYS) do
     local bar = target[key]
     if type(bar) == "table" and bar.IsShown and bar.GetWidth and not (bar.IsForbidden and bar:IsForbidden()) then
-      if bar:IsShown() then return bar, key end
+      if bar:IsShown() and hasSize(bar) then return bar, key end
     end
   end
   return nil
@@ -178,6 +189,17 @@ local function queueRefresh()
   C_Timer.After(0.2, function()
     refreshQueued = false
     Frames.UpdateAll()
+  end)
+end
+
+-- Raid frames come from a pool: the game hands a frame to another unit, or shows one that
+-- was hidden when we last looked, without any roster event. A post-hook on the game's own
+-- "this frame now shows this unit" asks for a fresh look. It never changes the frame.
+if hooksecurefunc and _G.CompactUnitFrame_SetUnit then
+  pcall(hooksecurefunc, "CompactUnitFrame_SetUnit", function(frame)
+    if type(frame) ~= "table" or (frame.IsForbidden and frame:IsForbidden()) then return end
+    local name = frame.GetName and frame:GetName()
+    if type(name) == "string" and (name:find("^CompactRaid") or name:find("^CompactParty")) then queueRefresh() end
   end)
 end
 
