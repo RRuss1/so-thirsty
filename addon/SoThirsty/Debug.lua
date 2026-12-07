@@ -141,7 +141,7 @@ function ns.DebugMark()
   if not SetRaidTarget or not GetRaidTargetIndex then return ns.Print(L.DEBUG_LOOKS_FOOT) end
   local okRead, before = pcall(GetRaidTargetIndex, "player")
   line("marker on me before", okRead and "ok" or "failed", before)
-  if ns.IsSecret(before) or before then return ns.Print(L.DEBUG_LOOKS_FOOT) end
+  if ns.IsSecret(before) or (before and before ~= 0) then return ns.Print(L.DEBUG_LOOKS_FOOT) end
   flag("Q30 SetRaidTarget(player, 1)", pcall(SetRaidTarget, "player", 1))
   C_Timer.After(1, function()
     local okAfter, after = pcall(GetRaidTargetIndex, "player")

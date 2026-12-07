@@ -17,6 +17,8 @@ local function current()
   if not GetRaidTargetIndex then return false end
   local ok, index = pcall(GetRaidTargetIndex, "player")
   if not ok or ns.IsSecret(index) then return false end
+  -- Some clients answer 0 for "none"; 0 is true in Lua, so it has to become nil here.
+  if type(index) ~= "number" or index < 1 then return nil end
   return index
 end
 Mark.Current = current
@@ -68,6 +70,14 @@ function Mark.Update()
   local index = ns.Settings().button.markIcon
   if set(index) then
     mine, Mark.works = index, true
+    -- The call can be accepted and still do nothing (a protected action is dropped without
+    -- an error). Look a second later: if the game says I have no marker, it didn't take.
+    C_Timer.After(1, function()
+      if mine and current() == nil and wanted() then
+        mine, Mark.works = nil, false
+        ns.Print(ns.L.MARK_REFUSED)
+      end
+    end)
   else
     Mark.works = false
     ns.Print(ns.L.MARK_REFUSED)

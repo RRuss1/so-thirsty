@@ -727,8 +727,26 @@ do
   fire("PLAYER_REGEN_DISABLED")
   eq("Mark: a fight takes it off", marker, nil)
 
+  -- A client that answers 0 for "no marker": 0 is not somebody else's marker.
   combat = false
   fire("PLAYER_REGEN_ENABLED")
+  runTimers()
+  function GetRaidTargetIndex() return marker or 0 end
+  units.player.drink = true
+  refresh()
+  eq("Mark: a 0 from the game means no marker, so mine goes up", marker, 1)
+  runTimers()
+  eq("Mark: and a marker that took is not called refused", ns.Mark.works, true)
+  units.player.drink = nil
+  refresh()
+
+  -- A client that accepts the call and does nothing: the feature switches itself off.
+  function SetRaidTarget() end
+  units.player.drink = true
+  refresh()
+  runTimers()
+  eq("Mark: a call that does nothing counts as refused", ns.Mark.works, false)
+
   units.player.role, units.player.drink = "TANK", nil
   s.button.mark = false
   refresh()
