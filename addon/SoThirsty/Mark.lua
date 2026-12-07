@@ -41,6 +41,12 @@ local function wanted()
   return ns.Levels.ShouldMark(known, s.button.mark == true)
 end
 
+-- For /sot debug mark: each thing the rule looks at, and its answer.
+function Mark.Why()
+  local want = wanted()
+  return known, want, ns.Settings().button.mark == true, mine, Mark.works
+end
+
 -- Takes our marker off. One that somebody else changed since is left alone.
 local function clear()
   if not mine then return end

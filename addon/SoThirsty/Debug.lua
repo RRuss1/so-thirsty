@@ -126,6 +126,12 @@ function ns.DebugMark()
   ns.Print(L.DEBUG_MARK_HEADER)
   line("SetRaidTarget / GetRaidTargetIndex exist", SetRaidTarget ~= nil, GetRaidTargetIndex ~= nil)
   line("in group / in raid / in combat", IsInGroup(), IsInRaid(), InCombatLockdown())
+  -- Why "mark myself while I drink" is or isn't up right now. Run it while drinking.
+  local k, want, on, mine, works = ns.Mark.Why()
+  line("option on | addon on | zone ok", on, k.enabled, k.zoneOk)
+  line("my role is Healer | grouped | in combat | dead", k.healer, k.grouped, k.inCombat, k.dead)
+  line("drinking seen | drink buff match", k.drinking, ns.Drink.AuraMatch("player"))
+  line("should mark | our marker up | client accepted (nil = not tried)", want, mine, works)
   -- Ground markers (Q32): the addon never places one; this only says whether the client
   -- has them, so the macros' /wm and /cwm lines can work.
   line("Q32 /wm and /cwm slash commands", SLASH_WORLD_MARKER1, SLASH_CLEAR_WORLD_MARKER1)
