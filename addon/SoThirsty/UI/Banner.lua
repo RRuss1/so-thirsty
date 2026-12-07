@@ -13,7 +13,8 @@ local WIDTH, LINE, MAX_LINES = 320, 26, 8
 local frame
 local lines = {}
 local hideTimer
-local samplePct = 25     -- the mana the placing sample shows (the preview can set it)
+local sampleDrinking     -- the sample shows the "is drinking" line (the preview's drink phase)
+local samplePct = 25    -- the mana the placing sample shows (the preview can set it)
 local numberWorks = true -- set false if this client won't print a hidden number in text
 local textWorks = true -- set false if this client won't color or fade text from hidden values
 
@@ -116,12 +117,23 @@ function Banner.Hide()
   if frame and not (ns.unlocked and isOn(ns.Settings())) then frame:Hide() end
 end
 
+-- A drinking healer's line, when drinking healers stay bright (settings.drinkLoud): plain
+-- words in water blue. Drinking is a known state, so nothing here is hidden.
+local function writeDrinking(line, name)
+  line.text:SetText(L.BANNER_DRINKING:format(name))
+  paint(line, 1, Levels.FINE[1], Levels.FINE[2], Levels.FINE[3], 1, 1)
+end
+
 -- A stand-in line at a plain mana percent (the Options preview and placing).
 local function showSample(s, pct)
   local line = lines[1] or buildLine(1)
   line:Show()
-  write(line, L.PREVIEW_NAME, true, pct)
-  paint(line, Levels.Plain(pct, s))
+  if sampleDrinking and s.drinkLoud then
+    writeDrinking(line, L.PREVIEW_NAME)
+  else
+    write(line, L.PREVIEW_NAME, true, pct)
+    paint(line, Levels.Plain(pct, s))
+  end
   for i = 2, #lines do lines[i]:Hide() end
   frame:SetHeight(LINE)
   frame:Show()
@@ -137,13 +149,21 @@ function Banner.Show(list)
   local count = 0
   for _, h in ipairs(list) do
     if count < MAX_LINES then
-      local ok, fraction, r, g, b, a, low = Curves.All(h.unit)
-      if ok then
+      local name = ns.Roster.DisplayName(h, s.banner.surname)
+      if h.drinking and s.drinkLoud then
         count = count + 1
         local line = lines[count] or buildLine(count)
         line:Show()
-        write(line, ns.Roster.DisplayName(h, s.banner.surname), Curves.Percent(h.unit))
-        paint(line, fraction, r, g, b, a, low)
+        writeDrinking(line, name)
+      else
+        local ok, fraction, r, g, b, a, low = Curves.All(h.unit)
+        if ok then
+          count = count + 1
+          local line = lines[count] or buildLine(count)
+          line:Show()
+          write(line, name, Curves.Percent(h.unit))
+          paint(line, fraction, r, g, b, a, low)
+        end
       end
     end
   end
@@ -155,15 +175,16 @@ function Banner.Show(list)
   hideTimer = C_Timer.NewTimer(s.banner.hold, Banner.Hide)
 end
 
--- Banner.Demo(40) shows a sample line for a few seconds; Banner.Demo(nil) hides it.
-function Banner.Demo(pct)
+-- Banner.Demo(40) shows a sample line for a few seconds (Banner.Demo(40, true): the
+-- "is drinking" line, when that option is on); Banner.Demo(nil) hides it.
+function Banner.Demo(pct, drinking)
   if not UIParent then return end
   local s = ns.Settings()
   if not pct or not isOn(s) then
-    samplePct = 25
+    samplePct, sampleDrinking = 25, false
     return Banner.Hide()
   end
-  samplePct = pct
+  samplePct, sampleDrinking = pct, drinking == true
   place(s, ns.unlocked == true)
   showSample(s, pct)
   stopTimer()

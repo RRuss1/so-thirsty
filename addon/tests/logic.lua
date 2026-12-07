@@ -246,6 +246,15 @@ do
   eq("CanNudge: combat", Levels.CanNudge(known({ inCombat = true }), false), false)
   eq("CanNudge: dead", Levels.CanNudge(known({ dead = true }), false), false)
   eq("CanNudge: off", Levels.CanNudge(known({ enabled = false }), false), false)
+
+  -- "A drinking healer stays bright" (settings.drinkLoud): off unless the player asks.
+  a, drinking = Levels.Holder(known({ drinking = true, drinkLoud = true }))
+  check("Holder: a loud drinker stays bright", a == 1 and drinking)
+  a, drinking = Levels.Holder(known({ inCombat = true, drinking = true, drinkLoud = true }))
+  check("Holder: combat still hides a loud drinker", a == 0 and not drinking)
+  eq("CanNudge: a loud drinker is on the banner", Levels.CanNudge(known({ drinking = true, drinkLoud = true }), false), true)
+  eq("CanNudge: not after a wipe", Levels.CanNudge(known({ drinking = true, drinkLoud = true }), true), false)
+
 end
 
 do
@@ -289,13 +298,39 @@ do
     new.look == nil and new.frames == nil and new.meter == nil and new.nudge == nil and new.sound == nil and new.ready == nil)
   local bad = Levels.Migrate({ levels = { { pct = 30 }, { pct = 50 }, { pct = 10 } } })
   check("Migrate drops an invalid level order", bad.levels[1] == nil)
+
+  -- v4 -> v5: the screen glow becomes royal blue unless the player chose a color.
+  local levelColors = Levels.Upgrade5({ vignette = { custom = false, color = { 0.31, 0.76, 0.97, 1 } } })
+  check("Upgrade5: level colors become the new default", levelColors.vignette.custom == true and levelColors.vignette.color == nil)
+  local own = Levels.Upgrade5({ vignette = { custom = true, color = { 1, 0, 0, 1 } } })
+  check("Upgrade5: a chosen color is kept", own.vignette.custom == true and own.vignette.color[1] == 1)
+  check("Upgrade5: no glow settings is fine", Levels.Upgrade5({}).vignette == nil)
+
+  -- The two macros (spec 8.6): plain by default; a raid marker on me and a ground marker
+  -- are opt-ins. Only the macro's own key press may set either on Forever.
+  eq("MacroText: drink, plain", Levels.MacroText("drink", { markIcon = 3, groundIcon = 3 }), "/sot drink")
+  eq("MacroText: ready, plain", Levels.MacroText("ready", {}), "/sot ready")
+  eq("MacroText: no settings is plain", Levels.MacroText("drink", nil), "/sot drink")
+  eq("MacroText: drink marks me", Levels.MacroText("drink", { mark = true, markIcon = 4 }), "/tm [@player] 4\n/sot drink")
+  eq("MacroText: ready takes my marker off",
+    Levels.MacroText("ready", { mark = true, markIcon = 4 }), "/tm [@player] 0\n/sot ready")
+  eq("MacroText: drink drops the ground marker at my mouse",
+    Levels.MacroText("drink", { ground = true, groundIcon = 3 }), "/wm [@cursor] 3\n/sot drink")
+  eq("MacroText: ready clears that marker", Levels.MacroText("ready", { ground = true, groundIcon = 3 }), "/cwm 3\n/sot ready")
+  eq("MacroText: both markers", Levels.MacroText("drink", { mark = true, markIcon = 1, ground = true, groundIcon = 5 }),
+    "/tm [@player] 1\n/wm [@cursor] 5\n/sot drink")
+  eq("MacroText: a bad marker number falls back to 1",
+    Levels.MacroText("drink", { mark = true, markIcon = 0, ground = true, groundIcon = 12 }),
+    "/tm [@player] 1\n/wm [@cursor] 1\n/sot drink")
+  eq("MacroText: no marker number falls back to 1", Levels.MacroText("ready", { ground = true }), "/cwm 1\n/sot ready")
+
 end
 
 -- ---------------------------------------------------------------- settings
 
 do
   local s = SoThirstyDB.settings
-  eq("defaults: version 4", SoThirstyDB.version, 4)
+  eq("defaults: version 5", SoThirstyDB.version, 5)
   check("defaults: 50/30/10", s.levels[1].pct == 50 and s.levels[2].pct == 30 and s.levels[3].pct == 10)
   check("defaults validate", Levels.Validate(s.levels))
   check("defaults: bar, pips, flask and banner on; screen glow off",
@@ -303,7 +338,13 @@ do
   eq("defaults: banner 5 s after a fight", s.banner.delay, 5)
   check("defaults: the flask always shows, at full opacity", s.flask.whenLow == false and s.flask.alpha == 100)
   check("defaults: flasks in a row, placed as one stack", s.flask.layout == "row" and s.flask.together == true)
-  check("defaults: the screen glow uses the level colors", s.vignette.custom == false and #s.vignette.color == 4)
+  local glow = s.vignette.color
+  check("defaults: the screen glow is royal blue",
+    s.vignette.custom == true and glow[1] == 0.25 and glow[2] == 0.41 and glow[3] == 0.88 and #glow == 4)
+  check("defaults: the v0.5 extras are all off",
+    s.drinkLoud == false and s.button.mark == false and s.flask.far == false and s.button.ground == false)
+  eq("defaults: the ground marker would be the first one", s.button.groundIcon, 1)
+  eq("defaults: the marker would be the star", s.button.markIcon, 1)
   eq("ZoneOk in a dungeon", (ns.ZoneOk()), true)
   zone = "pvp"
   local ok, pvp = ns.ZoneOk()
@@ -345,6 +386,10 @@ do
   local h = ns.Roster.ByUnit("party1")
   local k = ns.Roster.Known(h)
   check("Known: alive, online, watching", k.enabled and k.zoneOk and not k.dead and not k.offline and not k.drinking)
+  eq("Known: drinking dims unless asked", k.drinkLoud, false)
+  SoThirstyDB.settings.drinkLoud = true
+  eq("Known: carries the bright-drinker setting", ns.Roster.Known(h).drinkLoud, true)
+  SoThirstyDB.settings.drinkLoud = false
   units.party1.dead = true
   eq("Known: dead", ns.Roster.Known(h).dead, true)
   units.party1.dead, units.party1.offline = nil, true

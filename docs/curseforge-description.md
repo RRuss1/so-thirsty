@@ -18,12 +18,21 @@ Each one is a single switch. Use any mix.
 | **Pips** | Dots on the healer's frame: one below 50%, two below 30%, three below 10% | on |
 | **Flask** | A flask on your screen for each healer that drains with their mana. A **simple view** swaps the flasks for plain bars side by side, handy in raids | on |
 | **Banner** | Five seconds after a fight, a line naming each low healer, in their level color (with their mana percent where the game allows it) | on |
-| **Screen glow** | A soft haze on the edges of your screen as a healer runs dry | off |
+| **Screen glow** | A soft haze on the edges of your screen as a healer runs dry, royal blue or a color you pick | off |
 
-- A healer who is **drinking** shows dimmed, with a drink mark.
+- A healer who is **drinking** shows dimmed, with a drink mark (or stays bright, if you prefer that as a "wait" signal).
 - Everything hides **in combat**, and in battlegrounds and arenas.
 - The flask, banner and screen glow work even with **party frames hidden**.
 - The three levels (50 / 30 / 10% to start) and their colors are yours to set, with a color-blind safe preset.
+
+## Louder "wait" signals (optional, all off to start)
+
+For groups where the tank pulls before the healer is ready:
+
+- **A drinking healer stays bright** instead of dimming, with a big drink mark, and the banner says who is drinking.
+- **Mark myself:** the drink macro puts a raid marker over the healer's head and the ready macro takes it off. The whole group sees it, **with or without the addon**.
+- **Ground marker:** the drink macro can also drop a ground marker where the healer sits.
+- **Out-of-range mark:** a small boot icon on a healer's flask when they are out of your range.
 
 ## The drink button
 

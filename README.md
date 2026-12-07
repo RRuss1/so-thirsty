@@ -16,11 +16,22 @@ Each one is a single switch. Use any mix.
 | **Pips** | Dots on the healer's frame: one below 50%, two below 30%, three below 10% | on |
 | **Flask** | A flask on your screen for each healer, like a mana bar: the liquid drains with their mana, and the edge goes from their class color to yellow, orange, red. Several healers line up in a row or a column, and you can place them as one stack or one by one. Can be set to hide while they're fine | on |
 | **Banner** | Five seconds after a fight, a line like "Lira's mana is at 30%" appears for a low healer, in their level color, for a few seconds | on |
-| **Screen glow** | A soft haze on the edges of your screen as a healer runs dry, in the level colors or one color you pick | off |
+| **Screen glow** | A soft haze on the edges of your screen as a healer runs dry, royal blue to start, or any color you pick, or the level colors | off |
 
-- A healer who is **drinking** shows dimmed, with a drink mark.
+- A healer who is **drinking** shows dimmed, with a drink mark (or stays bright, if you prefer that as a "wait" signal).
 - Everything hides **in combat**, and in battlegrounds and arenas.
 - The flask, banner and screen glow work even if you keep **party frames hidden**.
+
+## Louder "wait" signals (all off until you switch them on)
+
+For groups where the tank pulls before the healer is ready. Each is one check box in Options.
+
+| Extra | What it does | Where |
+|---|---|---|
+| **A drinking healer stays bright** | Instead of dimming, a drinking healer's flask, bar and pips stay at full strength with a big drink mark, and the banner says "Lira Stone is drinking" | General tab |
+| **Mark myself from the macros** | For healers: the "SoT Drink" macro also puts a raid marker (a star, or one you pick) over your head, and "SoT Ready" takes it off. The whole group sees it, **with or without the addon**. The game only lets your own key press set a marker, so it works from the macros, not the on-screen button. Press **Make action-bar macros** again after changing it | Drink button tab |
+| **Ground marker from the macros** | For healers: the "SoT Drink" macro also drops a ground marker (one of the eight, you pick) where your mouse is pointing, so point at your feet, and "SoT Ready" clears it. The game only lets a macro click place one, so it works from the macros, not the on-screen button. Press **Make action-bar macros** again after changing it | Drink button tab |
+| **Out-of-range mark** | A small boot icon on a healer's flask when they are out of your range, for the tank who runs ahead | Flask tab |
 
 ## Good to know
 
@@ -73,6 +84,7 @@ It posts to party, raid or instance chat, whichever your group uses. Limits: 15 
 | `/sot minimap` | Show or hide the minimap button |
 | `/sot debug` | What the game tells the addon (paste this into bug reports) |
 | `/sot debug looks` | Checks the indicators on your group members |
+| `/sot debug mark` | Checks whether the addon may put a raid marker on you |
 | `/sot debug frames` / `drink` / `icons` | Unit frames found; drink buffs; game art used |
 | `/sot help` | Command list |
 

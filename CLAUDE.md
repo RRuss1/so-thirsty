@@ -14,7 +14,7 @@ The full design lives in `docs/SoThirsty-Design-Spec.md`. Read it before any wor
 - Curves are the only path: Levels.lua makes plain point lists, Curves.lua builds `C_CurveUtil` curves and calls `UnitPowerPercent(unit, Mana, false, curve)`, and the secret result goes straight into SetVertexColor / SetAlpha / SetTextColor / SetValue on our own art. The curve input is 0–1.
 - Known states (combat, drinking, dead, zone) are plain alpha set on our own FRAMES; mana-driven values go on TEXTURES. The two multiply on screen and are never multiplied in Lua.
 - Never work around a secret: no reading text or bar values back, no measuring widths, no pixel tricks (spec 1.1).
-- The quiet contract (spec 1.1) beats every other setting: silent by default, hidden in combat, one after-fight banner (5 s after combat), drinking means dim, chat only when a person clicks, few options.
+- The quiet contract (spec 1.1) beats every other setting: silent by default, hidden in combat, one after-fight banner (5 s after combat), drinking means dim (bright only as an opt-in), chat only when a person clicks, few options.
 - Few options: each indicator has one switch and a handful of its own settings, on its own tab. Don't add an option without a reason (spec 1.1 rule 8).
 - Chat: only the drink button / `/sot drink` / `/sot ready` may post, one line per click, 15 s cooldown, 3 lines per 5 min. Never in combat, never in battlegrounds or arenas, never to SAY/YELL/RAID_WARNING. Channel per group type, gated by the Party / Raid / Instance checks.
 - No raid warnings of any kind: never RaidWarningFrame / RaidNotice_AddMessage. No automatic sounds.

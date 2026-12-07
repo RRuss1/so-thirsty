@@ -13,10 +13,11 @@ ns.Theme = {
     colorblind = { { 0.94, 0.89, 0.26, 1 }, { 0.9, 0.62, 0, 1 }, { 0.8, 0.47, 0.65, 1 } },
   },
   -- Game art (spec 9.7); /sot debug icons shows them.
-  ICON_ORDER = { "drop", "flask" },
+  ICON_ORDER = { "drop", "flask", "far" },
   ICONS = {
     drop = "Interface\\Icons\\INV_Drink_07",      -- the drink button and the "drinking" mark
     flask = "Interface\\Icons\\INV_Potion_76",    -- the draining flask
+    far = "Interface\\Icons\\Ability_Rogue_Sprint", -- "left behind": a healer out of my range
   },
   BAR = "Interface\\TargetingFrame\\UI-StatusBar",
   PIP_ORDER = { "small", "medium", "large" },

@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.5.0 — Louder "wait" signals (unreleased, not yet tested in game)
+
+Four new signals, from reading how players complain about tanks pulling too fast. **All four are off until you switch them on**; update and change nothing, and So Thirsty behaves as before.
+
+- **A drinking healer stays bright** (General tab): instead of dimming, their flask, bar and pips stay at full strength with a big drink mark, and the after-fight banner says "Name is drinking". For a tank, a sitting healer is the clearest "wait".
+- **Mark myself from the macros** (Drink button tab): the "SoT Drink" macro also puts a raid marker over your head and "SoT Ready" takes it off. Everyone in the group sees it, **with or without the addon**. You pick the marker. The game drops a marker set by an addon, so it comes from your own macro press (`/sot macro`), not from the on-screen button.
+- **Out-of-range mark** (Flask tab): a small boot icon on a healer's flask when they are out of your range, for the tank who runs ahead.
+- **Ground marker from the macros** (Drink button tab, off until you switch it on): the "SoT Drink" macro also drops a ground marker where your mouse is pointing and "SoT Ready" clears it. You pick which of the eight. The game only lets a macro click place one, so this works from the macros (`/sot macro`), not from the on-screen button. Not yet proven on this client.
+- **Screen glow is royal blue by default.** It was the level colors; untick "one color of my own" to get those back. A color you picked yourself is kept.
+- **Raid frames:** the mana bar and pips now follow a healer when the game moves them to another raid frame, and fall back to a strip along the bottom of the frame when its power bar has no size. Not yet confirmed in game.
+- `/sot debug mark` is new; `/sot debug looks` also reports the range check.
+
 ## v0.4.0 — Five indicators (beta: first public release, not yet fully tested in a group)
 
 The first group test showed the frame glow hiding under aggro borders, and the options had piled up. The frame looks are gone, replaced by five indicators with one switch each.
