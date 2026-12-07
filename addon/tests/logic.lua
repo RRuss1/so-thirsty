@@ -320,7 +320,8 @@ do
   eq("MacroText: both markers", Levels.MacroText("drink", { mark = true, markIcon = 1, ground = true, groundIcon = 5 }),
     "/tm [@player] 1\n/wm [@cursor] 5\n/sot drink")
   eq("MacroText: a bad marker number falls back to 1",
-    Levels.MacroText("drink", { mark = true, markIcon = 0, ground = true, groundIcon = 12 }), "/tm [@player] 1\n/wm [@cursor] 1\n/sot drink")
+    Levels.MacroText("drink", { mark = true, markIcon = 0, ground = true, groundIcon = 12 }),
+    "/tm [@player] 1\n/wm [@cursor] 1\n/sot drink")
   eq("MacroText: no marker number falls back to 1", Levels.MacroText("ready", { ground = true }), "/cwm 1\n/sot ready")
 
 end
