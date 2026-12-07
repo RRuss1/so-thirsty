@@ -312,7 +312,8 @@ do
   eq("MacroText: ready, plain", Levels.MacroText("ready", {}), "/sot ready")
   eq("MacroText: no settings is plain", Levels.MacroText("drink", nil), "/sot drink")
   eq("MacroText: drink marks me", Levels.MacroText("drink", { mark = true, markIcon = 4 }), "/tm [@player] 4\n/sot drink")
-  eq("MacroText: ready takes my marker off", Levels.MacroText("ready", { mark = true, markIcon = 4 }), "/tm [@player] 0\n/sot ready")
+  eq("MacroText: ready takes my marker off",
+    Levels.MacroText("ready", { mark = true, markIcon = 4 }), "/tm [@player] 0\n/sot ready")
   eq("MacroText: drink drops the ground marker at my mouse",
     Levels.MacroText("drink", { ground = true, groundIcon = 3 }), "/wm [@cursor] 3\n/sot drink")
   eq("MacroText: ready clears that marker", Levels.MacroText("ready", { ground = true, groundIcon = 3 }), "/cwm 3\n/sot ready")
