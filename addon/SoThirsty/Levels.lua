@@ -163,14 +163,14 @@ local function copy(t)
 end
 
 -- The text of the two macros (spec 8.6). With the ground marker option, the drink macro
--- also drops a world marker at my feet and the ready macro clears it. Placing one is a
+-- also drops a world marker where my mouse is and the ready macro clears it. Placing one is a
 -- protected action: it can only come from the macro's own click, never from addon code.
 function Levels.MacroText(kind, ground, index)
   local ready = kind == "ready"
   local text = ready and "/sot ready" or "/sot drink"
   if not ground then return text end
   if type(index) ~= "number" or index < 1 or index > 8 or index % 1 ~= 0 then index = 1 end
-  return (ready and "/cwm " or "/wm [@player] ") .. index .. "\n" .. text
+  return (ready and "/cwm " or "/wm [@cursor] ") .. index .. "\n" .. text
 end
 
 -- Older settings (v1-v3) -> the parts v4 keeps (spec 12.1). Defaults fill in the rest.

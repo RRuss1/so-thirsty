@@ -194,7 +194,7 @@ end
 
 -- Two ordinary macros that run the same slash commands, so the lines can go on an action
 -- bar slot and get a key from there. Made out of combat. With the ground marker option
--- (spec 8.6) the drink macro also drops a world marker at my feet and the ready macro
+-- (spec 8.6) the drink macro also drops a world marker where my mouse is and the ready macro
 -- clears it: only a macro's own click may place one, so the addon never does it itself.
 -- Macros that already exist get their text brought up to date, keeping name and icon.
 local MACROS = {

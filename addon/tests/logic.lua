@@ -325,9 +325,9 @@ do
   -- The two macros (spec 8.6): plain by default, a ground marker as an opt-in.
   eq("MacroText: drink, plain", Levels.MacroText("drink", false, 3), "/sot drink")
   eq("MacroText: ready, plain", Levels.MacroText("ready", false, 3), "/sot ready")
-  eq("MacroText: drink drops the ground marker at my feet", Levels.MacroText("drink", true, 3), "/wm [@player] 3\n/sot drink")
+  eq("MacroText: drink drops the ground marker at my mouse", Levels.MacroText("drink", true, 3), "/wm [@cursor] 3\n/sot drink")
   eq("MacroText: ready clears that marker", Levels.MacroText("ready", true, 3), "/cwm 3\n/sot ready")
-  eq("MacroText: a bad marker number falls back to 1", Levels.MacroText("drink", true, 12), "/wm [@player] 1\n/sot drink")
+  eq("MacroText: a bad marker number falls back to 1", Levels.MacroText("drink", true, 12), "/wm [@cursor] 1\n/sot drink")
   eq("MacroText: no marker number falls back to 1", Levels.MacroText("ready", true, nil), "/cwm 1\n/sot ready")
 end
 
