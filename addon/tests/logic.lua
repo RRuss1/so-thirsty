@@ -321,6 +321,14 @@ do
   local own = Levels.Upgrade5({ vignette = { custom = true, color = { 1, 0, 0, 1 } } })
   check("Upgrade5: a chosen color is kept", own.vignette.custom == true and own.vignette.color[1] == 1)
   check("Upgrade5: no glow settings is fine", Levels.Upgrade5({}).vignette == nil)
+
+  -- The two macros (spec 8.6): plain by default, a ground marker as an opt-in.
+  eq("MacroText: drink, plain", Levels.MacroText("drink", false, 3), "/sot drink")
+  eq("MacroText: ready, plain", Levels.MacroText("ready", false, 3), "/sot ready")
+  eq("MacroText: drink drops the ground marker at my feet", Levels.MacroText("drink", true, 3), "/wm [@player] 3\n/sot drink")
+  eq("MacroText: ready clears that marker", Levels.MacroText("ready", true, 3), "/cwm 3\n/sot ready")
+  eq("MacroText: a bad marker number falls back to 1", Levels.MacroText("drink", true, 12), "/wm [@player] 1\n/sot drink")
+  eq("MacroText: no marker number falls back to 1", Levels.MacroText("ready", true, nil), "/cwm 1\n/sot ready")
 end
 
 -- ---------------------------------------------------------------- settings
@@ -339,7 +347,8 @@ do
   check("defaults: the screen glow is royal blue",
     s.vignette.custom == true and glow[1] == 0.25 and glow[2] == 0.41 and glow[3] == 0.88 and #glow == 4)
   check("defaults: the v0.5 extras are all off",
-    s.drinkLoud == false and s.button.mark == false and s.flask.far == false)
+    s.drinkLoud == false and s.button.mark == false and s.flask.far == false and s.button.ground == false)
+  eq("defaults: the ground marker would be the first one", s.button.groundIcon, 1)
   eq("defaults: the marker would be the star", s.button.markIcon, 1)
   eq("ZoneOk in a dungeon", (ns.ZoneOk()), true)
   zone = "pvp"

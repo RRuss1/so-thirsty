@@ -352,6 +352,8 @@ local function tabList()
       cycle(L.OPT_BANNER_NAME, buttonCfg, "surname", { true, false }, L.BANNER_NAME),
       check(L.OPT_MARK, buttonCfg, "mark"),
       cycle(L.OPT_MARK_ICON, buttonCfg, "markIcon", { 1, 2, 3, 4, 5, 6, 7, 8 }, L.MARKERS),
+      check(L.OPT_GROUND, buttonCfg, "ground"),
+      cycle(L.OPT_GROUND_ICON, buttonCfg, "groundIcon", { 1, 2, 3, 4, 5, 6, 7, 8 }, L.GROUND_MARKERS),
       { "edit", L.OPT_LINE_THIRSTY, function() return buttonCfg().thirstyMsg end,
         function(v) buttonCfg().thirstyMsg = v end },
       { "edit", L.OPT_LINE_READY, function() return buttonCfg().readyMsg end,

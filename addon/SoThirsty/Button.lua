@@ -193,19 +193,26 @@ end
 -- ---------------------------------------------------------------- macros (/sot macro)
 
 -- Two ordinary macros that run the same slash commands, so the lines can go on an action
--- bar slot and get a key from there. Created out of combat, only if they don't exist yet.
+-- bar slot and get a key from there. Made out of combat. With the ground marker option
+-- (spec 8.6) the drink macro also drops a world marker at my feet and the ready macro
+-- clears it: only a macro's own click may place one, so the addon never does it itself.
+-- Macros that already exist get their text brought up to date, keeping name and icon.
 local MACROS = {
-  { "SoT Drink", "INV_Drink_07", "/sot drink" },
-  { "SoT Ready", "INV_Drink_18", "/sot ready" },
+  { "SoT Drink", "INV_Drink_07", "drink" },
+  { "SoT Ready", "INV_Drink_18", "ready" },
 }
 
 function Button.MakeMacros()
   if InCombatLockdown() then return ns.Print(L.MACRO_COMBAT) end
   if not (CreateMacro and GetMacroIndexByName) then return ns.Print(L.MACRO_UNAVAILABLE) end
+  local cfg = ns.Settings().button
   for _, m in ipairs(MACROS) do
+    local text = ns.Levels.MacroText(m[3], cfg.ground == true, cfg.groundIcon)
     local index = GetMacroIndexByName(m[1])
     if not index or index == 0 then
-      if not pcall(CreateMacro, m[1], m[2], m[3], false) then return ns.Print(L.MACRO_FULL) end
+      if not pcall(CreateMacro, m[1], m[2], text, false) then return ns.Print(L.MACRO_FULL) end
+    elseif EditMacro then
+      pcall(EditMacro, index, nil, nil, text)
     end
   end
   -- Put the drink macro on the cursor, ready to drop on an action bar.

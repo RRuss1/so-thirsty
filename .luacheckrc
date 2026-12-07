@@ -33,7 +33,9 @@ read_globals = {
   -- minimap button and menu
   "Minimap", "GetCursorPosition", "MenuUtil",
   -- macros (/sot macro)
-  "CreateMacro", "GetMacroIndexByName", "PickupMacro",
+  "CreateMacro", "GetMacroIndexByName", "PickupMacro", "EditMacro",
+  -- ground markers, probed by /sot debug mark (spec 16 Q32)
+  "PlaceRaidMarker", "ClearRaidMarker", "IsRaidMarkerActive", "SLASH_WORLD_MARKER1", "SLASH_CLEAR_WORLD_MARKER1",
   -- "mark myself while I drink" (spec 8.6)
   "SetRaidTarget", "GetRaidTargetIndex",
 }

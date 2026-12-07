@@ -30,6 +30,7 @@ For groups where the tank pulls before the healer is ready. Each is one check bo
 |---|---|---|
 | **A drinking healer stays bright** | Instead of dimming, a drinking healer's flask, bar and pips stay at full strength with a big drink mark, and the banner says "Lira Stone is drinking" | General tab |
 | **Mark myself while I drink** | For healers: a raid marker (a star, or one you pick) goes on you while you drink and comes off when you stand, when a fight starts, or on a right-click of the drink button. The whole group sees it, **with or without the addon**. A marker someone else gave you is left alone. In a raid it needs lead or assist | Drink button tab |
+| **Ground marker from the macros** | For healers: the "SoT Drink" macro also drops a ground marker (one of the eight, you pick) where you sit, and "SoT Ready" clears it. The game only lets a macro click place one, so it works from the macros, not the on-screen button. Press **Make action-bar macros** again after changing it | Drink button tab |
 | **Out-of-range mark** | A small boot icon on a healer's flask when they are out of your range, for the tank who runs ahead | Flask tab |
 
 ## Good to know

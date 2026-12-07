@@ -31,6 +31,8 @@ local DB_DEFAULTS = {
       surname = true,               -- {name} is "First Surname" (false: first name only)
       mark = false,                 -- put a raid marker on myself while I drink (spec 8.6)
       markIcon = 1,                 -- which marker: 1 = star
+      ground = false,               -- the macros also drop a ground marker where I sit (spec 8.6)
+      groundIcon = 1,               -- which ground marker (the /wm number): 1 = blue square
     },
     zones = { dungeon = true, raid = true, world = true },
     combatScope = "group",          -- "group" | "me"

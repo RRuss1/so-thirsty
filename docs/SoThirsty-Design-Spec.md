@@ -223,6 +223,7 @@ The only thing that ever posts to chat, and only on a click.
 - **Hard rules:** `Levels.ButtonAllowed`; never in combat; never in battlegrounds or arenas. A refused click prints why, locally.
 - **Keys:** `/sot macro` makes "SoT Drink" and "SoT Ready" macros (out of combat, if missing) and puts the first on the cursor. `Bindings.xml` adds both under Key Bindings > AddOns.
 - **Mark myself while I drink** (`Mark.lua`, `button.mark`, opt-in, off by default; `button.markIcon`, star to start). The one signal that reaches a tank **without the addon**: while `Levels.ShouldMark` holds (I'm the healer, grouped, out of combat, drinking), the addon puts a raid marker on me with `SetRaidTarget("player", index)`. It comes off when the drink ends, when a fight starts, when I leave the group, or on a right-click of the drink button ("ready", which also keeps it off for the rest of that drink). A marker someone else gave me is never replaced or cleared. Silent: no chat, no sound. In a raid it needs lead or assist. Unproven on Forever (Q30): every call is in `pcall`, and a refusal switches the feature off with one local line.
+- **Ground marker from the macros** (`button.ground`, opt-in, off by default; `button.groundIcon`, 1–8 in the game's `/wm` order, blue square to start). Placing a world marker is a protected action, so the addon never does it: the option only changes the text `/sot macro` writes (`Levels.MacroText`). "SoT Drink" becomes `/wm [@player] n` then `/sot drink`; "SoT Ready" becomes `/cwm n` then `/sot ready`. `/sot macro` (or the Options button) brings existing macros up to date with `EditMacro`, keeping name and icon. The on-screen drink button and the key bindings are plain and can't place one. Independent of "mark myself while I drink". Unproven on Forever (Q32).
 
 ### 8.7 What's gone
 
@@ -317,7 +318,7 @@ Older databases (v1–v3) go through `Levels.Migrate`: it keeps on/off, the leve
 | **Flask** | Show this; hide while mana is fine; opacity; size; show names; simple view; out-of-range mark; row or column; stack or one by one; preview and place on screen |
 | **Banner** | Show this; how long after the fight; how long it stays; size; name shown (first and surname / first only); preview and place on screen |
 | **Screen glow** | Show this; strength; width; use my own color; the color |
-| **Drink button** | Show the button; party / raid / instance; `[Thirsty]` tag; name shown; mark myself while I drink, and which marker; the two lines; make macros |
+| **Drink button** | Show the button; party / raid / instance; `[Thirsty]` tag; name shown; mark myself while I drink, and which marker; ground marker from the macros, and which; the two lines; make macros |
 
 - **Save / Undo changes.** A change shows at once, on the preview and for real, so it can be judged. It only sticks on **Save**. **Undo changes** returns to the last save. Closing with unsaved changes undoes them and says so in chat. Where things were dragged to always sticks. Slash commands apply at once.
 - Also reachable from Esc > Options > AddOns.
@@ -339,7 +340,7 @@ Older databases (v1–v3) go through `Levels.Migrate`: it keeps on/off, the leve
 | `/sot status` | Tracked healers and their known states |
 | `/sot debug` | Client, group, zone, combat, indicators on, per-unit role and state |
 | `/sot debug looks` | Checks the indicators on every group member (Q25–Q28, Q31) |
-| `/sot debug mark` | Checks whether the addon may put a raid marker on you (Q30) |
+| `/sot debug mark` | Checks whether the addon may put a raid marker on you (Q30), and whether the client has ground markers (Q32) |
 | `/sot debug frames` / `drink` / `icons` / `events` | Unit frames found; drink buffs; game art; live event print |
 | `/sot help` | Command list |
 
@@ -375,7 +376,7 @@ The repo's `CLAUDE.md` carries the hard rules from this spec and the working rul
 | 3. Drink button | Button, lines, caps, macros, key bindings | Built; button and caps checked in game; macros and bindings not yet |
 | 4. Five indicators | Mana bar color, pips, flask, banner, screen glow; slim settings and options | Built; **not yet checked in game** (`/sot debug looks`, Q25–Q27) |
 | 5. Release | README, CurseForge description and project ID, `v1.0.0` tag | Description written (`docs/curseforge-description.md`), logo ready (`art/curseforge-logo-400.png`), release workflow in place. CurseForge project created (ID 1845257, in both TOCs). Token set; first release tagged `v0.4.0` (beta) |
-| 6. Louder "wait" (v0.5.0) | Opt-in: drinking healer stays bright, mark myself while I drink, far mark; royal blue glow | Built; **not yet checked in game** (`/sot debug mark`, Q30, Q31) |
+| 6. Louder "wait" (v0.5.0) | Opt-in: drinking healer stays bright, mark myself while I drink, far mark, ground marker from the macros; royal blue glow | Built; **not yet checked in game** (`/sot debug mark`, Q30–Q32) |
 
 ---
 
@@ -421,6 +422,7 @@ Open for design v3 (tested by `/sot debug looks`):
 29. **Surnames: yes** (verified for Bounty Line, 2026-11-21). `UnitName(unit)` returns the first name and the surname ("Slac", "Jaw"); the surname sits where retail has the realm. The banner shows "First Surname"; the flask keeps the first name, to fit.
 30. May an addon call `SetRaidTarget("player", index)` out of combat in a party, and is `GetRaidTargetIndex("player")` readable? "Mark myself while I drink" depends on both. `/sot debug mark` sets the star, reads it back a second later and clears it.
 31. Which event, if any, tells us a group member's range changed (`UNIT_IN_RANGE_UPDATE`)? Until that is known the far mark re-applies `SetAlphaFromBoolean(UnitInRange(unit))` on a 1 s timer. `/sot debug looks` reports whether the call is accepted per unit.
+32. Does Forever have ground (world) markers under the usual names: do `/wm [@player] n` and `/cwm n` work in a macro, may a party member without lead place one, and does `EditMacro` exist? The ground marker option on the macros depends on it. `/sot debug mark` reports which of these the client has; the macro itself has to be tried by hand.
 
 Questions 3, 4, 6 and 16 still matter. Questions 9, 10, 12, 13 and 15 belonged to the v1 design (addon messages, sounds, mana-rise, chat-listen), and 21 to v2's range fade; they no longer apply.
 

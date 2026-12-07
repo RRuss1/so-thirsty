@@ -126,6 +126,12 @@ function ns.DebugMark()
   ns.Print(L.DEBUG_MARK_HEADER)
   line("SetRaidTarget / GetRaidTargetIndex exist", SetRaidTarget ~= nil, GetRaidTargetIndex ~= nil)
   line("in group / in raid / in combat", IsInGroup(), IsInRaid(), InCombatLockdown())
+  -- Ground markers (Q32): the addon never places one; this only says whether the client
+  -- has them, so the macros' /wm and /cwm lines can work.
+  line("Q32 /wm and /cwm slash commands", SLASH_WORLD_MARKER1, SLASH_CLEAR_WORLD_MARKER1)
+  line("Q32 PlaceRaidMarker / ClearRaidMarker / IsRaidMarkerActive exist",
+    PlaceRaidMarker ~= nil, ClearRaidMarker ~= nil, IsRaidMarkerActive ~= nil)
+  line("Q32 EditMacro exists", EditMacro ~= nil)
   if not SetRaidTarget or not GetRaidTargetIndex then return ns.Print(L.DEBUG_LOOKS_FOOT) end
   local okRead, before = pcall(GetRaidTargetIndex, "player")
   line("marker on me before", okRead and "ok" or "failed", before)
