@@ -123,15 +123,6 @@ function Levels.CanNudge(known, wiped)
   return true
 end
 
--- "Mark myself while I drink" (spec 8.6): may my own raid marker be up right now?
--- known adds { healer, grouped }: my role is Healer, and I'm in a group. `on` is the option.
-function Levels.ShouldMark(known, on)
-  if not on or not known.enabled or not known.zoneOk then return false end
-  if not known.healer or not known.grouped then return false end
-  if known.inCombat or known.dead then return false end
-  return known.drinking == true
-end
-
 -- A wipe: at least half the group (and at least two players) dead when combat ends.
 function Levels.Wiped(dead, total)
   return dead >= 2 and dead * 2 >= total
@@ -162,15 +153,27 @@ local function copy(t)
   return out
 end
 
--- The text of the two macros (spec 8.6). With the ground marker option, the drink macro
--- also drops a world marker where my mouse is and the ready macro clears it. Placing one is a
--- protected action: it can only come from the macro's own click, never from addon code.
-function Levels.MacroText(kind, ground, index)
+-- The text of the two macros (spec 8.6). Two opt-ins add marker lines, because on Forever
+-- only the player's own key press may set a marker (addon calls are dropped, spec 16 Q30):
+--   button.mark:   the drink macro puts a raid marker on me, the ready macro takes it off.
+--   button.ground: the drink macro drops a world marker where my mouse is, ready clears it.
+-- `button` is the drink button's settings table.
+local function marker(index)
+  if type(index) ~= "number" or index < 1 or index > 8 or index % 1 ~= 0 then return 1 end
+  return index
+end
+
+function Levels.MacroText(kind, button)
   local ready = kind == "ready"
-  local text = ready and "/sot ready" or "/sot drink"
-  if not ground then return text end
-  if type(index) ~= "number" or index < 1 or index > 8 or index % 1 ~= 0 then index = 1 end
-  return (ready and "/cwm " or "/wm [@cursor] ") .. index .. "\n" .. text
+  local lines = {}
+  if button and button.mark then
+    lines[#lines + 1] = "/tm [@player] " .. (ready and 0 or marker(button.markIcon))
+  end
+  if button and button.ground then
+    lines[#lines + 1] = (ready and "/cwm " or "/wm [@cursor] ") .. marker(button.groundIcon)
+  end
+  lines[#lines + 1] = ready and "/sot ready" or "/sot drink"
+  return table.concat(lines, "\n")
 end
 
 -- Older settings (v1-v3) -> the parts v4 keeps (spec 12.1). Defaults fill in the rest.

@@ -99,7 +99,6 @@ loadAddon("Levels.lua")
 loadAddon("Roster.lua")
 loadAddon("Drink.lua")
 loadAddon("Combat.lua")
-loadAddon("Mark.lua")
 loadAddon("Button.lua")
 fire("ADDON_LOADED", "SoThirsty")
 
@@ -256,21 +255,6 @@ do
   eq("CanNudge: a loud drinker is on the banner", Levels.CanNudge(known({ drinking = true, drinkLoud = true }), false), true)
   eq("CanNudge: not after a wipe", Levels.CanNudge(known({ drinking = true, drinkLoud = true }), true), false)
 
-  -- "Mark myself while I drink": only a grouped healer who is drinking, out of combat.
-  local function me(t)
-    local k = known({ healer = true, grouped = true, drinking = true })
-    for key, value in pairs(t or {}) do k[key] = value end
-    return k
-  end
-  eq("ShouldMark: a drinking healer in a group", Levels.ShouldMark(me(), true), true)
-  eq("ShouldMark: option off", Levels.ShouldMark(me(), false), false)
-  eq("ShouldMark: not drinking", Levels.ShouldMark(me({ drinking = false }), true), false)
-  eq("ShouldMark: not the healer", Levels.ShouldMark(me({ healer = false }), true), false)
-  eq("ShouldMark: solo", Levels.ShouldMark(me({ grouped = false }), true), false)
-  eq("ShouldMark: in combat", Levels.ShouldMark(me({ inCombat = true }), true), false)
-  eq("ShouldMark: dead", Levels.ShouldMark(me({ dead = true }), true), false)
-  eq("ShouldMark: wrong zone", Levels.ShouldMark(me({ zoneOk = false }), true), false)
-  eq("ShouldMark: addon off", Levels.ShouldMark(me({ enabled = false }), true), false)
 end
 
 do
@@ -322,13 +306,22 @@ do
   check("Upgrade5: a chosen color is kept", own.vignette.custom == true and own.vignette.color[1] == 1)
   check("Upgrade5: no glow settings is fine", Levels.Upgrade5({}).vignette == nil)
 
-  -- The two macros (spec 8.6): plain by default, a ground marker as an opt-in.
-  eq("MacroText: drink, plain", Levels.MacroText("drink", false, 3), "/sot drink")
-  eq("MacroText: ready, plain", Levels.MacroText("ready", false, 3), "/sot ready")
-  eq("MacroText: drink drops the ground marker at my mouse", Levels.MacroText("drink", true, 3), "/wm [@cursor] 3\n/sot drink")
-  eq("MacroText: ready clears that marker", Levels.MacroText("ready", true, 3), "/cwm 3\n/sot ready")
-  eq("MacroText: a bad marker number falls back to 1", Levels.MacroText("drink", true, 12), "/wm [@cursor] 1\n/sot drink")
-  eq("MacroText: no marker number falls back to 1", Levels.MacroText("ready", true, nil), "/cwm 1\n/sot ready")
+  -- The two macros (spec 8.6): plain by default; a raid marker on me and a ground marker
+  -- are opt-ins. Only the macro's own key press may set either on Forever.
+  eq("MacroText: drink, plain", Levels.MacroText("drink", { markIcon = 3, groundIcon = 3 }), "/sot drink")
+  eq("MacroText: ready, plain", Levels.MacroText("ready", {}), "/sot ready")
+  eq("MacroText: no settings is plain", Levels.MacroText("drink", nil), "/sot drink")
+  eq("MacroText: drink marks me", Levels.MacroText("drink", { mark = true, markIcon = 4 }), "/tm [@player] 4\n/sot drink")
+  eq("MacroText: ready takes my marker off", Levels.MacroText("ready", { mark = true, markIcon = 4 }), "/tm [@player] 0\n/sot ready")
+  eq("MacroText: drink drops the ground marker at my mouse",
+    Levels.MacroText("drink", { ground = true, groundIcon = 3 }), "/wm [@cursor] 3\n/sot drink")
+  eq("MacroText: ready clears that marker", Levels.MacroText("ready", { ground = true, groundIcon = 3 }), "/cwm 3\n/sot ready")
+  eq("MacroText: both markers", Levels.MacroText("drink", { mark = true, markIcon = 1, ground = true, groundIcon = 5 }),
+    "/tm [@player] 1\n/wm [@cursor] 5\n/sot drink")
+  eq("MacroText: a bad marker number falls back to 1",
+    Levels.MacroText("drink", { mark = true, markIcon = 0, ground = true, groundIcon = 12 }), "/tm [@player] 1\n/wm [@cursor] 1\n/sot drink")
+  eq("MacroText: no marker number falls back to 1", Levels.MacroText("ready", { ground = true }), "/cwm 1\n/sot ready")
+
 end
 
 -- ---------------------------------------------------------------- settings
@@ -678,78 +671,6 @@ do
   check("Theme.ApplyPalette water", ns.Theme.ApplyPalette(s, "water") and s.palette == "water")
   eq("  level 3 turns violet", s.levels[3].color[3], 0.97)
   eq("Theme.ApplyPalette with a bad name does nothing", ns.Theme.ApplyPalette(s, "nope"), false)
-end
-
--- ---------------------------------------------------------------- mark myself while I drink (spec 8.6)
-
-do
-  local s = SoThirstyDB.settings
-  local marker -- the raid marker on me
-  function GetRaidTargetIndex() return marker end
-  function SetRaidTarget(_, index) marker = index ~= 0 and index or nil end
-  local function refresh() fire("GROUP_ROSTER_UPDATE") end
-
-  s.enabled, s.zones.dungeon = true, true
-  combat, grouped, raid, zone = false, true, false, "party"
-  fire("PLAYER_REGEN_ENABLED")
-  units.player.role, units.player.drink = "HEALER", true
-  refresh()
-  eq("Mark: nothing unless the option is on", marker, nil)
-  s.button.mark = true
-  refresh()
-  eq("Mark: a drinking healer gets the star", marker, 1)
-  units.player.drink = nil
-  refresh()
-  eq("Mark: it comes off when the drink ends", marker, nil)
-
-  marker = 8
-  units.player.drink = true
-  refresh()
-  eq("Mark: someone else's marker is left alone", marker, 8)
-  units.player.drink = nil
-  refresh()
-  eq("Mark: and is not cleared either", marker, 8)
-
-  marker = nil
-  units.player.drink = true
-  refresh()
-  eq("Mark: up again for the next drink", marker, 1)
-  ns.Button.Say("ready")
-  eq("Mark: the ready click takes it off", marker, nil)
-  refresh()
-  eq("Mark: and it stays off for this drink", marker, nil)
-  units.player.drink = nil
-  refresh()
-  units.player.drink = true
-  refresh()
-  eq("Mark: the drink after that is marked again", marker, 1)
-  combat = true
-  fire("PLAYER_REGEN_DISABLED")
-  eq("Mark: a fight takes it off", marker, nil)
-
-  -- A client that answers 0 for "no marker": 0 is not somebody else's marker.
-  combat = false
-  fire("PLAYER_REGEN_ENABLED")
-  runTimers()
-  function GetRaidTargetIndex() return marker or 0 end
-  units.player.drink = true
-  refresh()
-  eq("Mark: a 0 from the game means no marker, so mine goes up", marker, 1)
-  runTimers()
-  eq("Mark: and a marker that took is not called refused", ns.Mark.works, true)
-  units.player.drink = nil
-  refresh()
-
-  -- A client that accepts the call and does nothing: the feature switches itself off.
-  function SetRaidTarget() end
-  units.player.drink = true
-  refresh()
-  runTimers()
-  eq("Mark: a call that does nothing counts as refused", ns.Mark.works, false)
-
-  units.player.role, units.player.drink = "TANK", nil
-  s.button.mark = false
-  refresh()
 end
 
 -- ---------------------------------------------------------------- Save / Revert helpers

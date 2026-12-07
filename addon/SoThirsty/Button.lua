@@ -55,7 +55,6 @@ end
 -- Posts one line to group chat. kind: "thirsty" | "ready". Returns true if sent.
 function Button.Say(kind)
   -- "Ready" also takes my drinking marker off (spec 8.6), even if the line is refused.
-  if kind == "ready" and ns.Mark then ns.Mark.Dismiss() end
   local why, channel = blocked(ns.Settings())
   if why then
     ns.Print(why)
@@ -207,7 +206,7 @@ function Button.MakeMacros()
   if not (CreateMacro and GetMacroIndexByName) then return ns.Print(L.MACRO_UNAVAILABLE) end
   local cfg = ns.Settings().button
   for _, m in ipairs(MACROS) do
-    local text = ns.Levels.MacroText(m[3], cfg.ground == true, cfg.groundIcon)
+    local text = Levels.MacroText(m[3], cfg)
     local index = GetMacroIndexByName(m[1])
     if not index or index == 0 then
       if not pcall(CreateMacro, m[1], m[2], text, false) then return ns.Print(L.MACRO_FULL) end

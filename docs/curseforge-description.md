@@ -30,7 +30,8 @@ Each one is a single switch. Use any mix.
 For groups where the tank pulls before the healer is ready:
 
 - **A drinking healer stays bright** instead of dimming, with a big drink mark, and the banner says who is drinking.
-- **Mark myself while I drink:** a raid marker goes on the healer while they drink and comes off when they stand. The whole group sees it, **with or without the addon**.
+- **Mark myself:** the drink macro puts a raid marker over the healer's head and the ready macro takes it off. The whole group sees it, **with or without the addon**.
+- **Ground marker:** the drink macro can also drop a ground marker where the healer sits.
 - **Out-of-range mark:** a small boot icon on a healer's flask when they are out of your range.
 
 ## The drink button

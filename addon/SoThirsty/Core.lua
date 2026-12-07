@@ -117,7 +117,6 @@ function ns.UpdateHealer(h)
   if ns.Frames then ns.Frames.Update(h) end
   if ns.Flask then ns.Flask.Update() end
   if ns.Vignette then ns.Vignette.Update() end
-  if ns.Mark then ns.Mark.Update() end
 end
 
 -- Roster, combat or zone changed.
@@ -125,7 +124,6 @@ function ns.UpdateAll()
   if ns.Frames then ns.Frames.UpdateAll() end
   if ns.Flask then ns.Flask.Update() end
   if ns.Vignette then ns.Vignette.Update() end
-  if ns.Mark then ns.Mark.Update() end
   if ns.Banner then ns.Banner.Refresh() end
   if ns.Button then ns.Button.Refresh() end
 end
